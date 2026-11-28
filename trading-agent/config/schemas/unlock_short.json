@@ -1,0 +1,57 @@
+{
+  "name": "unlock_short",
+  "version": "0.1.0",
+  "asset": "Generic event-driven short around large unlocks",
+  "model": "jev-latest",
+  "instructions": "Score short setups for tokens with an unlock >= 2% of circulating supply within 7 days. Context: unlock_pct_circ, unlock_days, perp_funding, borrow_available, spot_depth_2pct_usd. toxic_flow=true if funding is deeply negative (crowded short) or depth is thin. Neutral if borrow unavailable.",
+  "fields": {
+    "regime": {
+      "type": "choice",
+      "options": [
+        "trending",
+        "mean_reverting",
+        "high_vol",
+        "crisis"
+      ]
+    },
+    "direction": {
+      "type": "choice",
+      "options": [
+        "long",
+        "short",
+        "neutral"
+      ]
+    },
+    "toxic_flow": {
+      "type": "bool"
+    },
+    "setup_quality": {
+      "type": "score",
+      "min": 0,
+      "max": 3
+    },
+    "risk_state": {
+      "type": "choice",
+      "options": [
+        "safe",
+        "near_limit",
+        "reduce"
+      ]
+    }
+  },
+  "gates": {
+    "min_setup_quality": 2,
+    "min_direction_p": 0.8,
+    "risk_state": "safe",
+    "toxic_flow": false
+  },
+  "escalate": {
+    "min_confidence_below": 0.6,
+    "regime": "crisis"
+  },
+  "sizing": {
+    "method": "fractional_kelly",
+    "max_fraction": 0.25,
+    "calibrated_p": true
+  }
+}

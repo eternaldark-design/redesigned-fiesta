@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+trading-agent/journal/
+trading-agent/review/
+trading-agent/ops/KILL
+trading-agent/ops/LIVE_APPROVED

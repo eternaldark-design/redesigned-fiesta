@@ -1,0 +1,57 @@
+{
+  "name": "hype_buyback",
+  "version": "0.1.0",
+  "asset": "HYPE-USD",
+  "model": "jev-latest",
+  "instructions": "Hyperliquid token. Context: buyback_30d_usd, hl_volume_7d_pct, oi_hl, unlock_days, unlock_pct_supply. Treat any team unlock within 3 days as near_limit unless buybacks absorb the unlock. Short bias permitted on unlock+falling volume.",
+  "fields": {
+    "regime": {
+      "type": "choice",
+      "options": [
+        "trending",
+        "mean_reverting",
+        "high_vol",
+        "crisis"
+      ]
+    },
+    "direction": {
+      "type": "choice",
+      "options": [
+        "long",
+        "short",
+        "neutral"
+      ]
+    },
+    "toxic_flow": {
+      "type": "bool"
+    },
+    "setup_quality": {
+      "type": "score",
+      "min": 0,
+      "max": 3
+    },
+    "risk_state": {
+      "type": "choice",
+      "options": [
+        "safe",
+        "near_limit",
+        "reduce"
+      ]
+    }
+  },
+  "gates": {
+    "min_setup_quality": 2,
+    "min_direction_p": 0.8,
+    "risk_state": "safe",
+    "toxic_flow": false
+  },
+  "escalate": {
+    "min_confidence_below": 0.6,
+    "regime": "crisis"
+  },
+  "sizing": {
+    "method": "fractional_kelly",
+    "max_fraction": 0.25,
+    "calibrated_p": true
+  }
+}

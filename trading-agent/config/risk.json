@@ -1,0 +1,8 @@
+{
+  "max_drawdown": 0.15,
+  "max_daily_loss": 0.03,
+  "max_position_usd": 2000,
+  "max_gross_usd": 5000,
+  "max_data_age_ms": 2000,
+  "kill_switch_path": "ops/KILL"
+}

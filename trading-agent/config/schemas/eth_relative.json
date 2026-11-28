@@ -1,0 +1,57 @@
+{
+  "name": "eth_relative",
+  "version": "0.1.0",
+  "asset": "ETH-BTC relative value",
+  "model": "jev-latest",
+  "instructions": "Judge whether ETH/BTC is trending or mean-reverting near multi-year lows. long = ETH outperforms BTC over the horizon. Context: eth_btc, eth_btc_30d_ret, eth_etf_flow_3d_usd, staking_queue. Neutral by default; ETH has been weak vs BTC in the 2026 drawdown.",
+  "fields": {
+    "regime": {
+      "type": "choice",
+      "options": [
+        "trending",
+        "mean_reverting",
+        "high_vol",
+        "crisis"
+      ]
+    },
+    "direction": {
+      "type": "choice",
+      "options": [
+        "long",
+        "short",
+        "neutral"
+      ]
+    },
+    "toxic_flow": {
+      "type": "bool"
+    },
+    "setup_quality": {
+      "type": "score",
+      "min": 0,
+      "max": 3
+    },
+    "risk_state": {
+      "type": "choice",
+      "options": [
+        "safe",
+        "near_limit",
+        "reduce"
+      ]
+    }
+  },
+  "gates": {
+    "min_setup_quality": 2,
+    "min_direction_p": 0.8,
+    "risk_state": "safe",
+    "toxic_flow": false
+  },
+  "escalate": {
+    "min_confidence_below": 0.6,
+    "regime": "crisis"
+  },
+  "sizing": {
+    "method": "fractional_kelly",
+    "max_fraction": 0.25,
+    "calibrated_p": true
+  }
+}

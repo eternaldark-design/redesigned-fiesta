@@ -1,0 +1,57 @@
+{
+  "name": "ena_feeswitch",
+  "version": "0.1.0",
+  "asset": "ENA-USD",
+  "model": "jev-latest",
+  "instructions": "Ethena. Context: usde_supply_usd, usde_supply_14d_ma, feeswitch_trigger_usd(7.5e9), funding_8h_avg, unlock_days. Funding compression shrinks USDe yield and supply; treat falling usde_supply as bearish for ENA. Long only when usde_supply_14d_ma is rising toward the trigger.",
+  "fields": {
+    "regime": {
+      "type": "choice",
+      "options": [
+        "trending",
+        "mean_reverting",
+        "high_vol",
+        "crisis"
+      ]
+    },
+    "direction": {
+      "type": "choice",
+      "options": [
+        "long",
+        "short",
+        "neutral"
+      ]
+    },
+    "toxic_flow": {
+      "type": "bool"
+    },
+    "setup_quality": {
+      "type": "score",
+      "min": 0,
+      "max": 3
+    },
+    "risk_state": {
+      "type": "choice",
+      "options": [
+        "safe",
+        "near_limit",
+        "reduce"
+      ]
+    }
+  },
+  "gates": {
+    "min_setup_quality": 2,
+    "min_direction_p": 0.8,
+    "risk_state": "safe",
+    "toxic_flow": false
+  },
+  "escalate": {
+    "min_confidence_below": 0.6,
+    "regime": "crisis"
+  },
+  "sizing": {
+    "method": "fractional_kelly",
+    "max_fraction": 0.25,
+    "calibrated_p": true
+  }
+}
