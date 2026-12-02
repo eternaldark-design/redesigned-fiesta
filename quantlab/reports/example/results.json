@@ -1,0 +1,456 @@
+{
+  "data_source": "HISTÓRICO REAL: Yahoo Finance (yfinance, diario, cierre 00:00 UTC)",
+  "config": {
+    "initial_capital": 10000,
+    "commission_bps": 10,
+    "slippage_bps": 10,
+    "execution_lag": 1,
+    "sizing": "vol_target",
+    "target_vol": 0.4,
+    "vol_lookback": 30,
+    "max_leverage": 1.0,
+    "max_gross_leverage": 1.0,
+    "allow_short": false,
+    "rebalance_band": 0.0,
+    "periods_per_year": 365
+  },
+  "asset": "BTC-USD",
+  "periods": {
+    "train": [
+      "2018-01-01",
+      "2022-06-16"
+    ],
+    "validation": [
+      "2022-06-17",
+      "2024-09-07"
+    ],
+    "test": [
+      "2024-09-08",
+      "2026-12-02"
+    ]
+  },
+  "split_table": [
+    {
+      "estrategia": "Comprar y mantener",
+      "período": "train",
+      "total_return": 0.4923739931,
+      "cagr": 0.0939151333,
+      "ann_vol": 0.7524814865,
+      "sharpe": 0.5022587698,
+      "max_drawdown": -0.8153271114,
+      "n_trades": 1.0,
+      "exposure_time": 0.9993857494,
+      "cost_drag_annual": 0.0004484029,
+      "excess_cagr": 0.0,
+      "correlation": 1.0
+    },
+    {
+      "estrategia": "Comprar y mantener",
+      "período": "validation",
+      "total_return": 1.656295563,
+      "cagr": 0.5496969821,
+      "ann_vol": 0.5105113374,
+      "sharpe": 1.1123842114,
+      "max_drawdown": -0.3536177533,
+      "n_trades": 0.0,
+      "exposure_time": 1.0,
+      "cost_drag_annual": 0.0,
+      "excess_cagr": 0.0,
+      "correlation": 1.0
+    },
+    {
+      "estrategia": "Comprar y mantener",
+      "período": "test",
+      "total_return": 0.1007202145,
+      "cagr": 0.0439149896,
+      "ann_vol": 0.4410157622,
+      "sharpe": 0.3172969063,
+      "max_drawdown": -0.53059983,
+      "n_trades": 0.0,
+      "exposure_time": 1.0,
+      "cost_drag_annual": 0.0,
+      "excess_cagr": 0.0,
+      "correlation": 1.0
+    },
+    {
+      "estrategia": "Siempre largo + vol-target",
+      "período": "train",
+      "total_return": 0.7877849089,
+      "cagr": 0.1391199418,
+      "ann_vol": 0.4472304847,
+      "sharpe": 0.517952231,
+      "max_drawdown": -0.5656742199,
+      "n_trades": 1476.0,
+      "exposure_time": 0.980958231,
+      "cost_drag_annual": 0.0126545314,
+      "excess_cagr": 0.0452048085,
+      "correlation": 0.9219900567
+    },
+    {
+      "estrategia": "Siempre largo + vol-target",
+      "período": "validation",
+      "total_return": 1.3948453625,
+      "cagr": 0.4793438767,
+      "ann_vol": 0.407147027,
+      "sharpe": 1.1650131434,
+      "max_drawdown": -0.2875565697,
+      "n_trades": 597.0,
+      "exposure_time": 1.0,
+      "cost_drag_annual": 0.0104001745,
+      "excess_cagr": -0.0703531054,
+      "correlation": 0.9760778555
+    },
+    {
+      "estrategia": "Siempre largo + vol-target",
+      "período": "test",
+      "total_return": -0.0085230858,
+      "cagr": -0.0038261089,
+      "ann_vol": 0.3886225913,
+      "sharpe": 0.1843183697,
+      "max_drawdown": -0.5247015529,
+      "n_trades": 446.0,
+      "exposure_time": 1.0,
+      "cost_drag_annual": 0.0080665007,
+      "excess_cagr": -0.0477410985,
+      "correlation": 0.9853443435
+    },
+    {
+      "estrategia": "Cruce de medias {'fast': 10, 'slow': 50}",
+      "período": "train",
+      "total_return": 2.5627425493,
+      "cagr": 0.3295690134,
+      "ann_vol": 0.3041576419,
+      "sharpe": 1.0868342008,
+      "max_drawdown": -0.34663782,
+      "n_trades": 753.0,
+      "exposure_time": 0.4717444717,
+      "cost_drag_annual": 0.0173807739,
+      "excess_cagr": 0.2356538801,
+      "correlation": 0.6188201765
+    },
+    {
+      "estrategia": "Cruce de medias {'fast': 10, 'slow': 50}",
+      "período": "validation",
+      "total_return": 0.5681109469,
+      "cagr": 0.223510011,
+      "ann_vol": 0.3115737269,
+      "sharpe": 0.803138738,
+      "max_drawdown": -0.3179645941,
+      "n_trades": 340.0,
+      "exposure_time": 0.515970516,
+      "cost_drag_annual": 0.0188069407,
+      "excess_cagr": -0.3261869711,
+      "correlation": 0.7220857179
+    },
+    {
+      "estrategia": "Cruce de medias {'fast': 10, 'slow': 50}",
+      "período": "test",
+      "total_return": 0.3531226279,
+      "cagr": 0.1450374951,
+      "ann_vol": 0.2623346867,
+      "sharpe": 0.6461179329,
+      "max_drawdown": -0.3540957221,
+      "n_trades": 213.0,
+      "exposure_time": 0.5423312883,
+      "cost_drag_annual": 0.0220192659,
+      "excess_cagr": 0.1011225056,
+      "correlation": 0.6452210653
+    },
+    {
+      "estrategia": "Interferencia espectral {'periods': (20.0, 40.0, 80.0), 'memory': 3.0, 'entry_threshold': 0.0, 'trend_filter': False}",
+      "período": "train",
+      "total_return": -0.3005382444,
+      "cagr": -0.0770124265,
+      "ann_vol": 0.3019199365,
+      "sharpe": -0.1082240932,
+      "max_drawdown": -0.4363067193,
+      "n_trades": 654.0,
+      "exposure_time": 0.4121621622,
+      "cost_drag_annual": 0.0243477714,
+      "excess_cagr": -0.1709275598,
+      "correlation": 0.6069982292
+    },
+    {
+      "estrategia": "Interferencia espectral {'periods': (20.0, 40.0, 80.0), 'memory': 3.0, 'entry_threshold': 0.0, 'trend_filter': False}",
+      "período": "validation",
+      "total_return": 0.1700126508,
+      "cagr": 0.0729434851,
+      "ann_vol": 0.2906905459,
+      "sharpe": 0.3881574438,
+      "max_drawdown": -0.3072324117,
+      "n_trades": 288.0,
+      "exposure_time": 0.4484029484,
+      "cost_drag_annual": 0.0369278577,
+      "excess_cagr": -0.476753497,
+      "correlation": 0.7007043533
+    },
+    {
+      "estrategia": "Interferencia espectral {'periods': (20.0, 40.0, 80.0), 'memory': 3.0, 'entry_threshold': 0.0, 'trend_filter': False}",
+      "período": "test",
+      "total_return": -0.6064830595,
+      "cagr": -0.3414280105,
+      "ann_vol": 0.2763064345,
+      "sharpe": -1.371196836,
+      "max_drawdown": -0.6414145231,
+      "n_trades": 254.0,
+      "exposure_time": 0.4674846626,
+      "cost_drag_annual": 0.0285558347,
+      "excess_cagr": -0.385343,
+      "correlation": 0.7267956566
+    }
+  ],
+  "ma_best_params": {
+    "fast": 10,
+    "slow": 50
+  },
+  "spectral_best_params": {
+    "periods": [
+      20.0,
+      40.0,
+      80.0
+    ],
+    "memory": 3.0,
+    "entry_threshold": 0.0,
+    "trend_filter": false
+  },
+  "dsr_train": {
+    "ma_cross": 0.9676545417688519,
+    "spectral": 0.06276746094254014
+  },
+  "n_trials": {
+    "ma_cross": 8,
+    "spectral": 24
+  },
+  "walk_forward": {
+    "oos_start": "2020-01-01",
+    "table": {
+      "Comprar y mantener": {
+        "total_return": 7.2841214021,
+        "cagr": 0.3571615952,
+        "ann_vol": 0.5909468835,
+        "sharpe": 0.8171476156,
+        "max_drawdown": -0.7663456371,
+        "n_trades": 0.0,
+        "exposure_time": 1.0,
+        "cost_drag_annual": 0.0,
+        "excess_cagr": 0.0,
+        "correlation": 1.0
+      },
+      "Siempre largo + vol-target": {
+        "total_return": 3.2195002817,
+        "cagr": 0.2311549951,
+        "ann_vol": 0.4204953685,
+        "sharpe": 0.7073286957,
+        "max_drawdown": -0.6507078055,
+        "n_trades": 1884.0,
+        "exposure_time": 1.0,
+        "cost_drag_annual": 0.0103403278,
+        "excess_cagr": -0.1260066001,
+        "correlation": 0.9552061255
+      },
+      "Cruce de medias (walk-forward)": {
+        "total_return": 0.2149637106,
+        "cagr": 0.028523758,
+        "ann_vol": 0.3158148915,
+        "sharpe": 0.2500823033,
+        "max_drawdown": -0.553365112,
+        "n_trades": 1037.0,
+        "exposure_time": 0.5346260388,
+        "cost_drag_annual": 0.0166893393,
+        "excess_cagr": -0.3286378372,
+        "correlation": 0.6987927497
+      },
+      "Interferencia espectral (walk-forward)": {
+        "total_return": -0.5557615183,
+        "cagr": -0.1105907052,
+        "ann_vol": 0.2847134402,
+        "sharpe": -0.2643694852,
+        "max_drawdown": -0.6231046181,
+        "n_trades": 852.0,
+        "exposure_time": 0.3731697665,
+        "cost_drag_annual": 0.0399917672,
+        "excess_cagr": -0.4677523004,
+        "correlation": 0.6702626899
+      }
+    }
+  },
+  "walk_forward_psr": {
+    "ma_cross": 0.7427197106368094,
+    "spectral": 0.23948692085337742,
+    "buy_and_hold": 0.983129570256926
+  },
+  "robustness": {
+    "spectral": {
+      "n_combinations": 24,
+      "sharpe_median": -0.15950670087746788,
+      "sharpe_p10": -0.41347531202211624,
+      "sharpe_p90": 0.10749442133480064,
+      "sharpe_best": 0.1915216669660275,
+      "frac_beating_benchmark_sharpe": 0.0,
+      "benchmark_sharpe": 0.6476223516468218,
+      "deflated_sharpe_best": 0.2500973232039516
+    },
+    "ma_cross": {
+      "n_combinations": 8,
+      "sharpe_median": 0.836019377367945,
+      "sharpe_p10": 0.723880244081543,
+      "sharpe_p90": 0.9665875311478422,
+      "sharpe_best": 0.9908654606300026,
+      "frac_beating_benchmark_sharpe": 1.0,
+      "benchmark_sharpe": 0.6476223516468218,
+      "deflated_sharpe_best": 0.9855468346765882
+    }
+  },
+  "out_of_asset": {
+    "asset": "ETH-USD",
+    "table": {
+      "Comprar y mantener": {
+        "total_return": -0.2714107625,
+        "cagr": -0.1322142371,
+        "ann_vol": 0.6781314536,
+        "sharpe": 0.1266808748,
+        "max_drawdown": -0.6761118335,
+        "n_trades": 0.0,
+        "exposure_time": 1.0,
+        "cost_drag_annual": 0.0,
+        "excess_cagr": 0.0,
+        "correlation": 1.0
+      },
+      "Cruce de medias (params de BTC)": {
+        "total_return": 0.2227862133,
+        "cagr": 0.0942591268,
+        "ann_vol": 0.3002564045,
+        "sharpe": 0.4469186985,
+        "max_drawdown": -0.3540013223,
+        "n_trades": 386.0,
+        "exposure_time": 0.4797546012,
+        "cost_drag_annual": 0.0182170904,
+        "excess_cagr": 0.2264733639,
+        "correlation": 0.6382921718
+      },
+      "Interferencia espectral (params de BTC)": {
+        "total_return": -0.4732175388,
+        "cagr": -0.2495326329,
+        "ann_vol": 0.3159081697,
+        "sharpe": -0.7496962891,
+        "max_drawdown": -0.6226644796,
+        "n_trades": 422.0,
+        "exposure_time": 0.5521472393,
+        "cost_drag_annual": 0.0224689856,
+        "excess_cagr": -0.1173183958,
+        "correlation": 0.7039283575
+      }
+    }
+  },
+  "portfolio": {
+    "universe": [
+      "BTC-USD",
+      "ETH-USD",
+      "XRP-USD",
+      "LTC-USD",
+      "BCH-USD",
+      "ADA-USD",
+      "XLM-USD",
+      "DOGE-USD"
+    ],
+    "params": {
+      "lookback": 90,
+      "rebalance_every": 30,
+      "n_select": 3,
+      "risk_aversion": 1.0
+    },
+    "table_full": {
+      "Igual peso comprar y mantener": {
+        "total_return": 3.8578627612,
+        "cagr": 0.1998128765,
+        "ann_vol": 0.9215768493,
+        "sharpe": 0.6428553479,
+        "max_drawdown": -0.8983243043,
+        "n_trades": 8.0,
+        "exposure_time": 0.9996842438,
+        "cost_drag_annual": 0.0002305021,
+        "excess_cagr": 0.0,
+        "correlation": 1.0
+      },
+      "BTC-USD comprar y mantener": {
+        "total_return": 7.5455501408,
+        "cagr": 0.280513007,
+        "ann_vol": 0.6088184521,
+        "sharpe": 0.7139994114,
+        "max_drawdown": -0.7663456371,
+        "n_trades": 0.0,
+        "exposure_time": 1.0,
+        "cost_drag_annual": 0.0,
+        "excess_cagr": 0.0807001305,
+        "correlation": 0.7227003025
+      },
+      "Cartera fuerza bruta": {
+        "total_return": 0.570559001,
+        "cagr": 0.0534051911,
+        "ann_vol": 0.3000719699,
+        "sharpe": 0.3235799448,
+        "max_drawdown": -0.5622678162,
+        "n_trades": 5850.0,
+        "exposure_time": 0.6062519735,
+        "cost_drag_annual": 0.0156413732,
+        "excess_cagr": -0.1464076854,
+        "correlation": 0.658702681
+      },
+      "Cartera QAOA simulado": {
+        "total_return": 0.4267306568,
+        "cagr": 0.0418089237,
+        "ann_vol": 0.3005958793,
+        "sharpe": 0.2867500594,
+        "max_drawdown": -0.5673614219,
+        "n_trades": 5851.0,
+        "exposure_time": 0.6062519735,
+        "cost_drag_annual": 0.0157760912,
+        "excess_cagr": -0.1580039528,
+        "correlation": 0.6592583599
+      }
+    },
+    "table_test": {
+      "Igual peso comprar y mantener": {
+        "total_return": -0.2750591948,
+        "cagr": -0.1341630622,
+        "ann_vol": 0.747998166,
+        "sharpe": 0.178050281,
+        "max_drawdown": -0.8283390745,
+        "n_trades": 0.0,
+        "exposure_time": 1.0,
+        "cost_drag_annual": 0.0,
+        "excess_cagr": 0.0,
+        "correlation": 1.0
+      },
+      "Cartera fuerza bruta": {
+        "total_return": -0.3680871638,
+        "cagr": -0.1858137447,
+        "ann_vol": 0.2695258695,
+        "sharpe": -0.6268874011,
+        "max_drawdown": -0.4591332068,
+        "n_trades": 1283.0,
+        "exposure_time": 0.5153374233,
+        "cost_drag_annual": 0.0147185063,
+        "excess_cagr": -0.0516506825,
+        "correlation": 0.6271328847
+      },
+      "Cartera QAOA simulado": {
+        "total_return": -0.375440324,
+        "cagr": -0.1900704858,
+        "ann_vol": 0.270332515,
+        "sharpe": -0.6435992197,
+        "max_drawdown": -0.4548916398,
+        "n_trades": 1283.0,
+        "exposure_time": 0.5153374233,
+        "cost_drag_annual": 0.0149137631,
+        "excess_cagr": -0.0559074236,
+        "correlation": 0.6294903626
+      }
+    },
+    "qaoa_found_optimum_rate": 0.9339622641509434,
+    "qaoa_mean_p_optimal": 0.01081678927211442,
+    "qaoa_same_selection_as_brute_rate": 0.9339622641509434,
+    "rebalances": 106,
+    "fraction_in_cash": 0.39622641509433965
+  }
+}

@@ -28,7 +28,7 @@ DISCLAIMER = (
     "inversión son del usuario; con montos importantes conviene consultar a un profesional regulado."
 )
 
-PCT_COLS = {"total_return", "cagr", "ann_vol", "max_drawdown", "exposure_time", "excess_cagr", "mdd_diff"}
+PCT_COLS = {"cost_drag_annual", "total_return", "cagr", "ann_vol", "max_drawdown", "exposure_time", "excess_cagr", "mdd_diff"}
 
 
 def _style(ax):
@@ -41,11 +41,16 @@ def _style(ax):
     ax.tick_params(colors="#666666", labelsize=9)
 
 
+BENCH_STYLES = [("#555555", "--"), ("#8a8a8a", ":"), ("#555555", "-.")]
+
+
 def _color_map(names: list[str], benchmarks: set[str]) -> dict[str, tuple[str, str]]:
-    out, i = {}, 0
+    """Estrategias: paleta categórica en orden fijo. Benchmarks: grises con trazos distintos."""
+    out, i, j = {}, 0, 0
     for n in names:
         if n in benchmarks:
-            out[n] = (BENCH_COLOR, "--")
+            out[n] = BENCH_STYLES[j % len(BENCH_STYLES)]
+            j += 1
         else:
             out[n] = (SERIES_COLORS[i % len(SERIES_COLORS)], "-")
             i += 1
@@ -57,7 +62,7 @@ def plot_equity(equities: dict[str, pd.Series], benchmarks: set[str] = frozenset
     colors = _color_map(list(equities), set(benchmarks))
     for name, eq in equities.items():
         c, ls = colors[name]
-        ax.plot(eq.index, eq.values, color=c, linestyle=ls, linewidth=1.6 if ls == "-" else 1.3, label=name)
+        ax.plot(eq.index, eq.values, color=c, linestyle=ls, linewidth=1.8 if name not in benchmarks else 1.4, label=name)
     if log:
         ax.set_yscale("log")
     ax.set_ylabel("Capital (USD, escala log)" if log else "Capital (USD)", color=TEXT)

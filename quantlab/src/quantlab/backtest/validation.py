@@ -68,14 +68,29 @@ def run_grid(
     return out
 
 
+MIN_EXPOSURE = 0.10
+
+
 def grid_table(
-    grid: dict[tuple, tuple[dict, BacktestResult]], start=None, end=None, metric: str = "sharpe"
+    grid: dict[tuple, tuple[dict, BacktestResult]],
+    start=None,
+    end=None,
+    metric: str = "sharpe",
+    min_exposure: float = MIN_EXPOSURE,
 ) -> pd.DataFrame:
+    """Tabla de la grilla ordenada: primero las combinaciones elegibles, luego por la métrica.
+
+    Elegible = estuvo invertida al menos ``min_exposure`` del tiempo. Sin esta
+    regla, maximizar Sharpe tiende a elegir configuraciones que casi nunca operan
+    (pocas operaciones afortunadas = Sharpe alto y estadísticamente vacío).
+    """
     rows = []
     for params, res in grid.values():
         m = res.metrics(start, end)
         rows.append({**params, **{k: m.get(k) for k in ("sharpe", "cagr", "max_drawdown", "n_trades", "exposure_time")}})
-    return pd.DataFrame(rows).sort_values(metric, ascending=False).reset_index(drop=True)
+    df = pd.DataFrame(rows)
+    df["eligible"] = df["exposure_time"].fillna(0) >= min_exposure
+    return df.sort_values(["eligible", metric], ascending=[False, False]).reset_index(drop=True)
 
 
 @dataclass

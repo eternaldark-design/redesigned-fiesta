@@ -45,11 +45,13 @@ MODELO
 
 6. Señal (largo/fuera por defecto):
 
-       s(t) = +1  si  Δx̂(t) / σ_x(t) > θ   y   V(t) >= V_min
-       s(t) = -1  si  Δx̂(t) / σ_x(t) < -θ  y  V(t) >= V_min  y allow_short
+       z(t) = Δx̂(t) / σ_Δ(t)
+       s(t) = +1  si  z(t) > θ   y   V(t) >= V_min
+       s(t) = -1  si  z(t) < -θ  y  V(t) >= V_min  y allow_short
        s(t) = 0   en otro caso
 
-   σ_x es la desviación estándar móvil de x (normalización causal).
+   σ_Δ es la raíz cuadrática media móvil de Δx̂ (normalización causal), así θ
+   está en unidades de "incremento típico predicho".
    Con ``trend_filter=True`` además se exige x(t) > 0 para ir largo, es decir,
    precio sobre su EMA.
 
@@ -90,7 +92,7 @@ class SpectralInterference(Strategy):
     periods: tuple[float, ...] = (10.0, 20.0, 40.0)
     memory: float = 2.0  # memoria de cada filtro, en múltiplos de su periodo
     trend_span: int = 60  # span de la EMA que define la tendencia que se quita
-    entry_threshold: float = 0.0  # θ en unidades de σ_x
+    entry_threshold: float = 0.0  # θ en unidades de σ_Δ
     min_coherence: float = 0.0  # V_min en [0, 1]
     norm_window: int = 60
     trend_filter: bool = False
@@ -120,9 +122,11 @@ class SpectralInterference(Strategy):
             visibility = np.where(intensity_sum > 0, np.abs(psi) ** 2 / (K * intensity_sum), 0.0)
         omegas = 2 * np.pi / np.asarray(self.periods)
         dx_hat = np.real((amps * (np.exp(1j * omegas) - 1)[:, None]).sum(axis=0))
-        sigma_x = pd.Series(x).rolling(self.norm_window, min_periods=self.norm_window).std().to_numpy()
+        sigma_d = np.sqrt(
+            pd.Series(dx_hat**2).rolling(self.norm_window, min_periods=self.norm_window).mean().to_numpy()
+        )
         with np.errstate(invalid="ignore", divide="ignore"):
-            z = dx_hat / sigma_x
+            z = dx_hat / sigma_d
         out = pd.DataFrame(
             {"x": x, "psi_real": np.real(psi), "dx_hat": dx_hat, "z": z, "visibility": visibility},
             index=close.index,
