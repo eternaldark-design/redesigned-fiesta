@@ -277,22 +277,52 @@
     }
     return out;
   }
-  // Velas semanales (semana de lunes a domingo); la fecha es el primer día disponible de la semana
-  function toWeekly(dates, o, h, l, c, v) {
-    const W = { dates: [], o: [], h: [], l: [], c: [], v: [], idx: [] };
+  // Agrupa velas diarias en semanas (lunes a domingo) o meses; la fecha es el primer día disponible del período
+  function toPeriod(dates, o, h, l, c, v, kind = "W") {
+    const P = { dates: [], o: [], h: [], l: [], c: [], v: [], idx: [] };
     let key = null;
     for (let i = 0; i < dates.length; i++) {
-      const d = new Date(dates[i] + "T00:00:00Z");
-      const monday = new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
-      if (monday !== key) {
-        key = monday;
-        W.dates.push(dates[i]); W.o.push(o[i]); W.h.push(h[i]); W.l.push(l[i]); W.c.push(c[i]); W.v.push(v[i]); W.idx.push(i);
+      let k;
+      if (kind === "M") k = dates[i].slice(0, 7);
+      else { const d = new Date(dates[i] + "T00:00:00Z"); k = new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10); }
+      if (k !== key) {
+        key = k;
+        P.dates.push(dates[i]); P.o.push(o[i]); P.h.push(h[i]); P.l.push(l[i]); P.c.push(c[i]); P.v.push(v[i]); P.idx.push(i);
       } else {
-        const k = W.dates.length - 1;
-        W.h[k] = Math.max(W.h[k], h[i]); W.l[k] = Math.min(W.l[k], l[i]); W.c[k] = c[i]; W.v[k] += v[i]; W.idx[k] = i;
+        const j = P.dates.length - 1;
+        P.h[j] = Math.max(P.h[j], h[i]); P.l[j] = Math.min(P.l[j], l[i]); P.c[j] = c[i]; P.v[j] += v[i]; P.idx[j] = i;
       }
     }
-    return W;
+    return P;
+  }
+  const toWeekly = (dates, o, h, l, c, v) => toPeriod(dates, o, h, l, c, v, "W");
+
+  // Bandas de Bollinger: media de n ± k desviaciones estándar (poblacional, como en las plataformas de gráficos)
+  function bollinger(x, n = 20, k = 2) {
+    const m = rollingMean(x, n), up = new Array(x.length).fill(NaN), lo = new Array(x.length).fill(NaN);
+    for (let t = n - 1; t < x.length; t++) {
+      let v = 0; for (let i = t - n + 1; i <= t; i++) v += (x[i] - m[t]) ** 2;
+      const sd = Math.sqrt(v / n);
+      up[t] = m[t] + k * sd; lo[t] = m[t] - k * sd;
+    }
+    return { mid: m, upper: up, lower: lo };
+  }
+  // MACD: EMA(12) − EMA(26), señal = EMA(9) del MACD, histograma = diferencia
+  function macd(x, fast = 12, slow = 26, sig = 9) {
+    const f = ema(x, fast), s = ema(x, slow);
+    const line = x.map((_, t) => f[t] - s[t]);
+    const signal = ema(line, sig);
+    return { macd: line, signal, hist: line.map((v, t) => v - signal[t]) };
+  }
+  // Velas Heikin Ashi (suavizadas): solo para visualizar, nunca para calcular resultados
+  function heikinAshi(o, h, l, c) {
+    const n = c.length, O = new Array(n), C = new Array(n), H = new Array(n), L = new Array(n);
+    for (let t = 0; t < n; t++) {
+      C[t] = (o[t] + h[t] + l[t] + c[t]) / 4;
+      O[t] = t ? (O[t - 1] + C[t - 1]) / 2 : (o[0] + c[0]) / 2;
+      H[t] = Math.max(h[t], O[t], C[t]); L[t] = Math.min(l[t], O[t], C[t]);
+    }
+    return { o: O, h: H, l: L, c: C };
   }
 
   // ------------------------------------------------------------------ QAOA (vector de estado)
@@ -358,5 +388,5 @@
   }
 
   return { PPY, COST_PRESETS, STRATEGIES, returns, rollingMean, rollingStd, maCross, spectral, spectralDecompose,
-           alwaysLong, runBacktest, sma, ema, rsi, toWeekly, buyAndHold, metrics, drawdown, quboCosts, qaoaState, qaoaP1, bitstrings, mean, std };
+           alwaysLong, runBacktest, sma, ema, rsi, toWeekly, toPeriod, bollinger, macd, heikinAshi, buyAndHold, metrics, drawdown, quboCosts, qaoaState, qaoaP1, bitstrings, mean, std };
 });

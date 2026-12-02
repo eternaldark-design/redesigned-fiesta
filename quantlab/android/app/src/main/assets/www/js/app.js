@@ -22,18 +22,64 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento: la app sigue funcionando */ } },
   };
 
-  // ------------------------------------------------------------ navegación
-  const views = ["chart", "learn", "practice", "sim", "research"];
+  // ------------------------------------------------------------ navegación (con botón Atrás de Android)
+  const views = ["watch", "chart", "learn", "practice", "more", "sim", "research"];
+  const TITLES = { watch: "Lista de seguimiento", chart: "", learn: "Aprender", practice: "Práctica", more: "Más",
+                   sim: "Probar estrategias", research: "Investigación" };
+  const TAB_OF = { sim: "more", research: "more" };
   const renderers = {};
   const rendered = {};
-  function go(v) {
-    if (!views.includes(v)) v = "chart";
+  let current = null;
+  function go(v, push = true) {
+    if (!views.includes(v)) v = "watch";
+    if (sheetEl) closeSheet(true);
     for (const x of views) $("#view-" + x).classList.toggle("active", x === v);
-    for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("active", b.dataset.view === v);
+    const tab = TAB_OF[v] || v;
+    for (const b of document.querySelectorAll("#tabs button")) b.classList.toggle("active", b.dataset.view === tab);
+    document.body.classList.toggle("on-chart", v === "chart");
+    $("#top-title").textContent = TITLES[v];
     window.scrollTo(0, 0);
-    store.set("ql_view", v);
+    if (v !== current && push) history.pushState({ v }, "", "#" + v);
+    current = v;
+    if (["watch", "chart", "learn", "practice", "more"].includes(v)) store.set("ql_view", v);
     if (!rendered[v] && renderers[v]) { rendered[v] = true; renderers[v](); }
+    if (v === "chart" && window.QL.onChartShown) window.QL.onChartShown();
   }
+  window.addEventListener("popstate", (e) => {
+    if (sheetEl) { closeSheet(true); return; }
+    const v = (e.state && e.state.v) || "watch";
+    go(v, false);
+  });
+
+  // ------------------------------------------------------------ hojas inferiores
+  let sheetEl = null, sheetOnClose = null;
+  function sheet(title, bodyHtml, onMount, onClose) {
+    if (sheetEl) closeSheet(true);
+    const bd = document.createElement("div");
+    bd.className = "sheet-backdrop";
+    bd.innerHTML = `<div class="sheet" role="dialog" aria-label="${title}"><div class="sheet-handle"></div>
+      <div class="sheet-head"><h3>${title}</h3><button class="icon-btn" data-close aria-label="Cerrar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="sheet-body">${bodyHtml}</div></div>`;
+    document.body.appendChild(bd);
+    sheetEl = bd; sheetOnClose = onClose || null;
+    history.pushState({ v: current, sheet: true }, "");
+    bd.addEventListener("click", (e) => { if (e.target === bd || e.target.closest("[data-close]")) closeSheet(); });
+    if (onMount) onMount(bd.querySelector(".sheet-body"), () => closeSheet());
+    return bd;
+  }
+  function closeSheet(fromHistory = false) {
+    if (!sheetEl) return;
+    sheetEl.remove(); sheetEl = null;
+    const cb = sheetOnClose; sheetOnClose = null;
+    if (cb) cb();
+    if (!fromHistory) history.back();
+  }
+
+  // Ícono circular de cada moneda (no usa logotipos de marcas: letra + color)
+  const COIN = { "BTC-USD": ["₿", "#f7931a"], "ETH-USD": ["Ξ", "#627eea"], "XRP-USD": ["X", "#4b5563"], "LTC-USD": ["Ł", "#345d9d"],
+                 "ADA-USD": ["A", "#0033ad"], "EOS-USD": ["E", "#555"], "NEO-USD": ["N", "#58bf00"], "XEM-USD": ["N", "#67b2e8"] };
+  const coin = (a) => { const [t, c] = COIN[a] || [a[0], "#666"]; return `<span class="coin" style="background:${c}">${t}</span>`; };
 
   // ------------------------------------------------------------ ESTRATEGIAS
   const STRAT_NAME = { ma_cross: "Cruce de medias", spectral: "Interferencia espectral", always_long: "Siempre largo + vol-target" };
@@ -171,6 +217,7 @@
   // ------------------------------------------------------------ arranque
   function start() {
     document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => go(b.dataset.view)));
+    document.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", () => history.back()));
     $("#btn-theme").addEventListener("click", () => {
       const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
       try { localStorage.setItem("ql_theme", next); } catch (e) { /* sin almacenamiento */ }
@@ -179,11 +226,15 @@
     });
     $("#about-data").innerHTML = `<b>Datos:</b> ${P.source}. Velas diarias desde ${P.dates[0]} hasta ${P.dates[P.dates.length - 1]}, empaquetadas en la app (no se actualizan solas).`;
     $("#btn-about").addEventListener("click", () => { $("#about").hidden = false; });
+    window.QL.showAbout = () => { $("#about").hidden = false; };
     $("#about-close").addEventListener("click", () => { $("#about").hidden = true; });
     $("#about").addEventListener("click", (e) => { if (e.target.id === "about") $("#about").hidden = true; });
     const fromHash = (location.hash || "").slice(1);
-    go(views.includes(fromHash) ? fromHash : store.get("ql_view", "chart"));
+    const first = views.includes(fromHash) ? fromHash : store.get("ql_view", "watch");
+    history.replaceState({ v: first }, "", "#" + first);
+    current = null;
+    go(first, false);
   }
 
-  window.QL = { Q, M, P, R, LS, $, pct, num, usd, cls, css, colors, table, store, renderers, go, start, tradeMarkers };
+  window.QL = { Q, M, P, R, LS, $, pct, num, usd, cls, css, colors, table, store, renderers, go, start, tradeMarkers, sheet, closeSheet, coin };
 })();

@@ -21,7 +21,7 @@
         Al final te comparamos con comprar y mantener. Capital simulado: USD 10.000; costos de un exchange internacional (supuesto).</p>
       <div class="card">
         <div class="grid2">
-          <label class="field">Activo<select id="r-asset"><option value="BTC-USD">BTC/USD</option><option value="ETH-USD">ETH/USD</option></select></label>
+          <label class="field">Activo<select id="r-asset">${M.assets.map((a) => `<option value="${a}">${M.ticker(a)} · ${M.name(a)}</option>`).join("")}</select></label>
           <label class="field">Duración<select id="r-dur"><option value="60">60 velas (2 meses)</option><option value="120">120 velas (4 meses)</option><option value="250">250 velas (8 meses)</option></select></label>
           <label class="field">Año de inicio<select id="r-year"><option value="any">Al azar</option>${years.map((y) => `<option>${y}</option>`).join("")}</select></label>
           <label class="field">Stop automático<select id="r-stop"><option value="0">Sin stop</option><option value="0.05">5 % bajo la entrada</option><option value="0.1">10 % bajo la entrada</option></select></label>
@@ -54,7 +54,7 @@
     if (hi < lo) hi = lo;
     const s0 = lo + Math.floor(Math.random() * (hi - lo + 1));
     G = { s, s0, end: s0 + cfg.dur, cur: s0, cash: CAPITAL, units: 0, entry: null, stopPx: null, trades: [], costs: 0, eq: [CAPITAL], rate: rateOf(cfg.asset) };
-    root().innerHTML = `<div class="toolbar" style="justify-content:space-between"><b class="ink">${cfg.asset.replace("-USD", "")}/USD · 1D</b>
+    root().innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0"><span style="display:flex;align-items:center;gap:8px">${window.QL.coin(cfg.asset)}<b class="ink">${M.ticker(cfg.asset)} · 1D</b><span class="tag hypo">Replay</span></span>
         <button class="back" id="g-quit" style="padding:0">Terminar ›</button></div>
       <div id="r-chart" class="chart-box"></div>
       <div class="status" id="r-status"></div>
@@ -132,7 +132,7 @@
     store.set("ql_replay_hist", hist.slice(-200));
     const wins = hist.filter((h) => h.you > h.bh).length;
     root().innerHTML = `<h2>Resultado <span class="tag hypo">Simulado</span></h2>
-      <p class="small muted">${cfg.asset.replace("-USD", "")}/USD del ${s.dates[G.s0]} al ${s.dates[G.cur]} (${G.cur - G.s0} velas).</p>
+      <p class="small muted">${M.ticker(cfg.asset)} del ${s.dates[G.s0]} al ${s.dates[G.cur]} (${G.cur - G.s0} velas).</p>
       <div class="kpis">
         <div class="kpi"><div class="k">Tu resultado</div><div class="v ${you >= 0 ? "pos" : "neg"}">${pct(you)}</div><div class="d">${usd(CAPITAL * (1 + you))}</div></div>
         <div class="kpi"><div class="k">Comprar y mantener</div><div class="v ${bh >= 0 ? "pos" : "neg"}">${pct(bh)}</div><div class="d">${usd(CAPITAL * (1 + bh))}</div></div>

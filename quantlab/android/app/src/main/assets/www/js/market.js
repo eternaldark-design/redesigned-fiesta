@@ -14,8 +14,8 @@
     if (cache[key]) return cache[key];
     const a = OHLC.assets[asset];
     let s;
-    if (tf === "W") {
-      const w = Q.toWeekly(OHLC.dates, a.o, a.h, a.l, a.c, a.v);
+    if (tf === "W" || tf === "M") {
+      const w = Q.toPeriod(OHLC.dates, a.o, a.h, a.l, a.c, a.v, tf);
       s = { dates: w.dates, o: w.o, h: w.h, l: w.l, c: w.c, v: w.v, dailyIdx: w.idx };
     } else {
       s = { dates: OHLC.dates, o: a.o, h: a.h, l: a.l, c: a.c, v: a.v };
@@ -33,6 +33,11 @@
       else if (kind === "rsi") ind[name] = Q.rsi(s.c, p || 14);
       else if (kind === "volavg") ind[name] = Q.rollingMean(s.v.map((x, i) => (i ? s.v[i - 1] : NaN)), p); // media de los p días ANTERIORES
       else if (kind === "rangeavg") ind[name] = Q.rollingMean(s.h.map((h, i) => (i ? (s.h[i - 1] - s.l[i - 1]) / s.c[i - 1] : NaN)), p);
+      else if (kind === "bb") { const b = Q.bollinger(s.c, p || 20, 2); ind["bbu" + (p || 20)] = b.upper; ind["bbl" + (p || 20)] = b.lower; ind[name] = b.mid; }
+      else if (kind === "bbu" || kind === "bbl") { s.ind("bb" + (p || 20)); return ind[name]; }
+      else if (kind === "macd") { const m = Q.macd(s.c); ind.macd = m.macd; ind.macdsig = m.signal; ind.macdhist = m.hist; return ind.macd; }
+      else if (kind === "macdsig" || kind === "macdhist") { s.ind("macd"); return ind[name]; }
+      else if (kind === "ha") { const h = Q.heikinAshi(s.o, s.h, s.l, s.c); ind.ha = h; return h; }
       else throw new Error("indicador desconocido " + name);
       return ind[name];
     };
@@ -69,7 +74,7 @@
   function explain(asset, i, tf = "D") {
     const s = series(asset, tf);
     const o = s.o[i], h = s.h[i], l = s.l[i], c = s.c[i], v = s.v[i];
-    const unit = tf === "W" ? "semana" : "día";
+    const unit = tf === "W" ? "semana" : tf === "M" ? "mes" : "día";
     const sh = shape(o, h, l, c);
     const facts = [
       `Abrió en <b>${fmtPx(o)}</b>, llegó a un máximo de <b>${fmtPx(h)}</b>, a un mínimo de <b>${fmtPx(l)}</b> y cerró en <b>${fmtPx(c)}</b> USD.`,
@@ -91,7 +96,7 @@
     if (Number.isFinite(m50)) context.push(`El cierre estaba <b>${c > m50 ? "por encima" : "por debajo"}</b> de la media de 50 ${unit}s (${fmtPx(m50)}), ${c > m50 ? "lo que se suele leer como tendencia alcista" : "lo que se suele leer como tendencia bajista"}.`);
     const r14 = s.ind("rsi14")[i];
     if (Number.isFinite(r14)) context.push(`RSI(14) = <b>${r14.toFixed(0)}</b>: ${r14 >= 70 ? "zona de 'sobrecompra'" : r14 <= 30 ? "zona de 'sobreventa'" : "zona neutral"}.`);
-    const back = tf === "W" ? 52 : 365;
+    const back = tf === "W" ? 52 : tf === "M" ? 12 : 365;
     if (i >= back) {
       let mx = -Infinity; for (let k = i - back + 1; k <= i; k++) mx = Math.max(mx, s.h[k]);
       context.push(`Estaba <b>${fmtPct(c / mx - 1, 0)}</b> por debajo de su máximo del último año.`);
@@ -100,5 +105,13 @@
              caveat: "Describir una vela es fácil; predecir la siguiente, no. Por sí solos, los patrones de velas tienen un poder predictivo débil." };
   }
 
-  return { series, explain, shape, fmtPx, fmtPct, assets: Object.keys(OHLC.assets), source: OHLC.source };
+  const names = OHLC.names || {};
+  const ticker = (a) => a.replace("-", "");
+  const name = (a) => names[a] || a.replace("-USD", "");
+  /** Último precio, variación diaria y serie corta para la lista de seguimiento. */
+  function quote(a) {
+    const s = series(a), n = s.n;
+    return { last: s.c[n - 1], chg: s.c[n - 1] - s.c[n - 2], pct: s.c[n - 1] / s.c[n - 2] - 1, date: s.dates[n - 1], spark: s.c.slice(n - 60) };
+  }
+  return { series, explain, shape, fmtPx, fmtPct, quote, ticker, name, assets: Object.keys(OHLC.assets), source: OHLC.source };
 });

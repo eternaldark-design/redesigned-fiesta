@@ -12,42 +12,48 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="logo" aria-hidden="true"></span><b>quantlab</b><span class="badge">investigación</span></div>
+  <h1 id="top-title">Lista de seguimiento</h1>
   <div class="top-actions">
     <button class="icon-btn" id="btn-theme" aria-label="Cambiar tema">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     <button class="icon-btn" id="btn-about" aria-label="Acerca de">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
   </div>
 </header>
 
 <main>
+  <!-- ============================================================ LISTA DE SEGUIMIENTO -->
+  <section class="view" id="view-watch"><div id="watch-root"></div></section>
+
   <!-- ============================================================ GRÁFICO -->
-  <section class="view active" id="view-chart">
-    <div class="toolbar">
-      <select id="g-asset" class="sym" aria-label="Activo"><option value="BTC-USD">BTC/USD</option><option value="ETH-USD">ETH/USD</option></select>
-      <div class="seg tight" id="g-tf"><button data-tf="D" class="on">1D</button><button data-tf="W">1S</button></div>
-      <div class="seg tight" id="g-range"></div>
+  <section class="view" id="view-chart">
+    <div class="chart-head">
+      <button class="sym-btn" id="c-sym" aria-label="Cambiar símbolo"></button>
+      <div class="quote" id="c-quote"></div>
     </div>
-    <div class="chips" id="g-ind"></div>
-    <div id="g-chart" class="chart-box"></div>
-    <div class="card" id="g-explain"></div>
+    <div class="chart-tools" id="c-tools"></div>
+    <div id="c-chart" style="position:relative"></div>
+    <div class="range-bar" id="c-range"></div>
+    <button class="candle-pill" id="c-pill"></button>
   </section>
 
-  <!-- ============================================================ CLASES -->
+  <!-- ============================================================ APRENDER -->
   <section class="view" id="view-learn"><div id="learn-root"></div></section>
 
   <!-- ============================================================ PRÁCTICA -->
   <section class="view" id="view-practice"><div id="practice-root"></div></section>
 
-  <!-- ============================================================ ESTRATEGIAS -->
+  <!-- ============================================================ MÁS -->
+  <section class="view" id="view-more"><div id="more-root"></div></section>
+
+  <!-- ============================================================ ESTRATEGIAS (desde Más) -->
   <section class="view" id="view-sim">
-    <h2>Probar una estrategia</h2>
-    <p class="small muted">Backtest con las mismas velas: la señal del cierre de un día se ejecuta al día siguiente y el tamaño de posición apunta a 40 % de volatilidad anual (sin apalancamiento).</p>
+    <button class="back" data-back="more">‹ Más</button>
+    <p class="small muted" style="margin-top:0">Backtest con las mismas velas: la señal del cierre de un día se ejecuta al día siguiente y el tamaño de posición apunta a 40 % de volatilidad anual (sin apalancamiento).</p>
     <div class="card">
       <div class="grid2">
         <label class="field">Activo
-          <select id="sim-asset"><option value="BTC-USD">BTC/USD</option><option value="ETH-USD">ETH/USD</option></select>
+          <select id="sim-asset"><option value="BTC-USD">BTCUSD</option><option value="ETH-USD">ETHUSD</option></select>
         </label>
         <label class="field">Estrategia
           <select id="sim-strategy">
@@ -71,9 +77,10 @@
     <div id="sim-out"></div>
   </section>
 
-  <!-- ============================================================ INVESTIGACIÓN -->
+  <!-- ============================================================ INVESTIGACIÓN (desde Más) -->
   <section class="view" id="view-research">
-    <div class="seg" id="res-tabs" style="margin:12px 0"><button data-r="results" class="on">Resultados</button><button data-r="qaoa">Laboratorio QAOA</button><button data-r="quantum">¿Qué es cuántico?</button></div>
+    <button class="back" data-back="more">‹ Más</button>
+    <div class="seg" id="res-tabs" style="margin:0 0 12px"><button data-r="results" class="on">Resultados</button><button data-r="qaoa">Laboratorio QAOA</button><button data-r="quantum">¿Qué es cuántico?</button></div>
     <div id="res-results"></div>
     <div id="res-qaoa" hidden>
       <p class="small muted">Elige K de 8 criptos minimizando C(z) = q·zᵀΣz/K² − μᵀz/K + P·(Σz − K)². μ y Σ se estiman con los 90 días previos.
@@ -94,11 +101,11 @@
 </main>
 
 <nav class="tabs" id="tabs">
-  <button data-view="chart" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4v16M18 4v16"/><rect x="4" y="8" width="4" height="7" fill="currentColor"/><rect x="16" y="6" width="4" height="9"/><path d="M12 3v18"/><rect x="10" y="10" width="4" height="6" fill="currentColor"/></svg>Gráfico</button>
-  <button data-view="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v5c0 1.5 3 3 6 3s6-1.5 6-3V9"/></svg>Clases</button>
-  <button data-view="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg>Práctica</button>
-  <button data-view="sim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Estrategias</button>
-  <button data-view="research"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg>Investigación</button>
+  <button data-view="watch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Lista</button>
+  <button data-view="chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3v18M17 3v18"/><rect x="5" y="7" width="4" height="8" rx="1" fill="currentColor"/><rect x="15" y="9" width="4" height="7" rx="1"/></svg>Gráfico</button>
+  <button data-view="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 8l10-4 10 4-10 4z"/><path d="M6 10v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></svg>Aprender</button>
+  <button data-view="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg>Práctica</button>
+  <button data-view="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg>Más</button>
 </nav>
 
 <div class="modal" id="about" hidden>
@@ -109,8 +116,8 @@
       y no puede enviar órdenes. Las decisiones de inversión son tuyas; con montos importantes consulta a un profesional regulado (en Perú, supervisado por la SMV).</div>
     <p class="small" id="about-data"></p>
     <p class="small"><b>Gráficos:</b> TradingView Lightweight Charts™ v5.2.1 — Copyright © 2026 TradingView, Inc. (<span class="ink">https://www.tradingview.com/</span>).
-      Licencia Apache 2.0. quantlab no está afiliada a TradingView.</p>
-    <p class="small muted">Versión 0.4.0 · Motor de backtest validado contra la versión Python del proyecto.</p>
+      Licencia Apache 2.0. quantlab es un proyecto independiente y no está afiliado a TradingView.</p>
+    <p class="small muted">Versión 0.5.0 · Motor de backtest validado contra la versión Python del proyecto.</p>
     <button class="primary" id="about-close">Cerrar</button>
   </div>
 </div>
@@ -125,10 +132,12 @@
 <script src="js/charts.js"></script>
 <script src="js/tv.js"></script>
 <script src="js/app.js"></script>
+<script src="js/ui-watch.js"></script>
 <script src="js/ui-chart.js"></script>
 <script src="js/ui-learn.js"></script>
 <script src="js/ui-practice.js"></script>
 <script src="js/ui-research.js"></script>
+<script src="js/ui-more.js"></script>
 <script>QL.start();</script>
 </body>
 </html>

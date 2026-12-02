@@ -20,11 +20,13 @@ function check(cond, msg) { checks++; if (!cond) { failures++; console.error("FA
 for (const g of golden) {
   const p = prices.series[g.asset];
   if (g.strategy === "indicators") {
-    for (const [name, js] of [["sma20", Q.sma(p, 20)], ["ema20", Q.ema(p, 20)], ["rsi14", Q.rsi(p, 14)]]) {
+    const bb = Q.bollinger(p, 20, 2), md = Q.macd(p);
+    for (const [name, js] of [["sma20", Q.sma(p, 20)], ["ema20", Q.ema(p, 20)], ["rsi14", Q.rsi(p, 14)],
+                              ["bb_upper", bb.upper], ["bb_lower", bb.lower], ["macd", md.macd], ["macd_signal", md.signal]]) {
       let maxErr = 0, nanMismatch = 0;
       g[name].forEach((ref, i) => {
         if (ref === null) { if (Number.isFinite(js[i])) nanMismatch++; return; }
-        maxErr = Math.max(maxErr, relErr(js[i], ref));
+        maxErr = Math.max(maxErr, Math.abs(js[i] - ref) / Math.max(1, Math.abs(ref)));
       });
       check(maxErr < 1e-9 && nanMismatch === 0, `${g.asset} ${name}: error ${maxErr}, NaN distintos ${nanMismatch}`);
       console.log(`${maxErr < 1e-9 && !nanMismatch ? "ok " : "MAL"} ${g.asset} ${name} vs pandas (error máx ${maxErr.toExponential(2)})`);
@@ -65,6 +67,10 @@ for (const a of Object.keys(O.assets)) {
   check(Math.max(...w.h) === Math.max(...d.h) && Math.min(...w.l) === Math.min(...d.l), `${a}: extremos semanales`);
   check(w.dates.every((x, i) => i === 0 || new Date(x) - new Date(w.dates[i - 1]) <= 7 * 864e5), `${a}: semanas consecutivas`);
   check(d.c.every((x, i) => x === prices.series[a][i]), `${a}: el cierre OHLC es el mismo que usa el motor`);
+  const mo = Q.toPeriod(O.dates, d.o, d.h, d.l, d.c, d.v, "M");
+  check(mo.dates.every((x, i) => i === 0 || x.slice(0, 7) !== mo.dates[i - 1].slice(0, 7)) && mo.c.at(-1) === d.c.at(-1), `${a}: velas mensuales`);
+  const ha = Q.heikinAshi(d.o, d.h, d.l, d.c);
+  check(ha.h.every((x, i) => x >= Math.max(ha.o[i], ha.c[i]) - 1e-9) && ha.l.every((x, i) => x <= Math.min(ha.o[i], ha.c[i]) + 1e-9), `${a}: Heikin Ashi consistente`);
   check(d.h.every((x, i) => x >= Math.max(d.o[i], d.c[i])) && d.l.every((x, i) => x <= Math.min(d.o[i], d.c[i])), `${a}: velas consistentes`);
 }
 

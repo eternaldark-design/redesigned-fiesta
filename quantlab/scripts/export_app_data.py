@@ -34,10 +34,16 @@ APP_DIR = PROJECT_ROOT / "android"
 ASSETS = APP_DIR / "app" / "src" / "main" / "assets" / "www" / "data"
 LAB_COINS = ["BTC-USD", "ETH-USD", "XRP-USD", "LTC-USD", "ADA-USD", "EOS-USD", "NEO-USD", "XEM-USD"]
 SIM_COINS = ["BTC-USD", "ETH-USD"]
+NAMES = {"BTC-USD": "Bitcoin", "ETH-USD": "Ethereum", "XRP-USD": "XRP", "LTC-USD": "Litecoin",
+         "ADA-USD": "Cardano", "EOS-USD": "EOS", "NEO-USD": "NEO", "XEM-USD": "NEM"}
 
 
 def r6(x):
     return None if x is None or (isinstance(x, float) and not np.isfinite(x)) else float(round(x, 6))
+
+
+def nn(series) -> list:
+    return [None if not np.isfinite(x) else float(x) for x in series]
 
 
 def write_js(path: Path, var: str, obj) -> None:
@@ -86,8 +92,8 @@ def main(argv=None) -> int:
     write_js(ASSETS / "prices.js", "QL_PRICES", prices)
 
     # ------------------------------------------------------------ velas OHLCV (gráfico, clases y práctica)
-    ohlc = {"source": prices["source"], "dates": prices["dates"], "assets": {}}
-    for asset in SIM_COINS:
+    ohlc = {"source": prices["source"], "dates": prices["dates"], "assets": {}, "names": NAMES}
+    for asset in LAB_COINS:
         df = data[asset].reindex(px.index)
         o, h, l, c, v = (df[k].to_numpy() for k in ("open", "high", "low", "close", "volume"))
         c = np.array(prices["series"][asset])  # exactamente el mismo cierre que usa el motor
@@ -141,7 +147,11 @@ def main(argv=None) -> int:
         golden.append({"asset": asset, "strategy": "indicators",
                        "sma20": [None if not np.isfinite(x) else float(x) for x in cl.rolling(20).mean()],
                        "ema20": [float(x) for x in cl.ewm(span=20, adjust=False).mean()],
-                       "rsi14": [None if not np.isfinite(x) else float(x) for x in rsi]})
+                       "rsi14": [None if not np.isfinite(x) else float(x) for x in rsi],
+                       "bb_upper": nn(cl.rolling(20).mean() + 2 * cl.rolling(20).std(ddof=0)),
+                       "bb_lower": nn(cl.rolling(20).mean() - 2 * cl.rolling(20).std(ddof=0)),
+                       "macd": nn(cl.ewm(span=12, adjust=False).mean() - cl.ewm(span=26, adjust=False).mean()),
+                       "macd_signal": nn((cl.ewm(span=12, adjust=False).mean() - cl.ewm(span=26, adjust=False).mean()).ewm(span=9, adjust=False).mean())})
     (APP_DIR / "tests" / "golden.json").write_text(json.dumps(golden))
 
     # ------------------------------------------------------------ resultados (cifras curadas + series)

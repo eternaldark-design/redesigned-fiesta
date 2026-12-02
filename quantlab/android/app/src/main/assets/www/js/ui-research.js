@@ -165,6 +165,7 @@
   }
   renderers.research = function () {
     $("#res-tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showSub(b.dataset.r); });
-    showSub("results");
+    window.QL.researchShow = showSub;
+    showSub(window.QL.researchTab || "results");
   };
 })();

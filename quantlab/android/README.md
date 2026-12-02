@@ -8,26 +8,28 @@ conecta con ningún exchange y no puede enviar órdenes.
 > (backtests con datos históricos). No son asesoría financiera. Las decisiones de
 > inversión son tuyas; con montos importantes consulta a un profesional regulado.
 
-## Pantallas (v0.4.0, estilo terminal de trading, tema oscuro por defecto)
+## Pantallas (v0.5.0, con el aspecto de una plataforma de gráficos financieros)
 
 | Pestaña | Qué hace |
 |---|---|
-| **Gráfico** | Velas de BTC o ETH (diarias o semanales) con zoom y desplazamiento táctil, SMA 20/50, EMA 20, volumen, RSI y las señales de compra y venta de las estrategias. **Toca una vela y la app te la explica**: forma (doji, martillo...), cambio, volumen relativo, posición frente a la media y RSI. |
-| **Clases** | 9 clases para principiantes (velas, tendencias, soportes y resistencias, volumen, medias, RSI, gestión del riesgo, costos y sesgos, plan de trading). Los ejemplos usan velas reales y las cifras se calculan con los datos. Cada clase termina con una **práctica generada con las mismas velas**: cada intento trae casos distintos y, cuando la pregunta es "¿qué pasó después?", el futuro se revela al responder. Guarda tu progreso. |
-| **Práctica** | "Replay": te lleva a una fecha al azar del pasado, **oculta el futuro** y te deja comprar, vender o esperar vela a vela, con costos y stop opcional. Al final te compara con comprar y mantener y lleva tu historial de sesiones. |
-| **Estrategias** | Backtest en el teléfono del cruce de medias, la interferencia espectral o "siempre largo", con entradas y salidas marcadas sobre las velas, curva de capital, drawdown, métricas y operaciones de ejemplo (hipotéticas). |
-| **Investigación** | Resultados de las fases 1 y 2, laboratorio QAOA (8 qubits simulados vs. fuerza bruta) y la explicación de qué es cuántico de verdad. |
+| **Lista** | Lista de seguimiento con 8 criptos: último precio, variación diaria y minigráfico de 60 días. Toca una para abrir su gráfico. |
+| **Gráfico** | Pantalla completa con símbolo y cotización arriba; temporalidades 1D, 1S y 1M; tipos de gráfico (velas, velas huecas, barras, línea, área, Heikin Ashi); **ƒx Indicadores** (SMA 20/50, EMA 20, Bandas de Bollinger, volumen, RSI y MACD en sus propios paneles, más las señales de las estrategias de quantlab); líneas horizontales dibujables; rangos 1M a Todo; marca de agua del símbolo. Al tocar una vela, la app la explica en una hoja inferior. |
+| **Aprender** | 9 clases para principiantes con ejemplos sobre velas reales y prácticas generadas con las mismas velas (el futuro se revela al responder). Guarda tu progreso. |
+| **Práctica** | "Replay": fecha al azar del pasado, **futuro oculto**; compras, vendes o esperas vela a vela con costos y stop opcional, y al final te comparas con comprar y mantener. |
+| **Más** | Probar estrategias (backtest), resultados de la investigación, laboratorio QAOA, qué es cuántico de verdad, tema claro u oscuro y aviso de riesgo. |
+
+El botón Atrás de Android cierra la hoja abierta o vuelve a la pantalla anterior.
 
 Los gráficos de velas usan **TradingView Lightweight Charts™ v5.2.1** (Apache 2.0, © TradingView, Inc.,
 https://www.tradingview.com/), empaquetada sin modificar en `assets/www/vendor/` con su licencia y nota de
 atribución. El logotipo de atribución del gráfico y la pantalla "Acerca de" cumplen el requisito de la licencia.
-quantlab no está afiliada a TradingView.
+quantlab es un proyecto independiente y no está afiliado a TradingView; solo usa su librería de código abierto y un estilo visual parecido, sin su nombre ni sus marcas (salvo la atribución que exige la licencia).
 
 ## Instalar el APK
 
-1. Copia `dist/quantlab-0.4.0.apk` al teléfono (Android 7.0 o superior).
+1. Copia `dist/quantlab-0.5.0.apk` al teléfono (Android 7.0 o superior).
 2. Ábrelo y permite "instalar apps de origen desconocido" para el gestor de archivos o el navegador.
-3. Verificación opcional: `sha256sum quantlab-0.4.0.apk` debe coincidir con `dist/quantlab-0.4.0.apk.sha256`.
+3. Verificación opcional: `sha256sum quantlab-0.5.0.apk` debe coincidir con `dist/quantlab-0.5.0.apk.sha256`.
 
 El APK está firmado con una **clave de depuración**. Sirve para instalarlo a mano, pero
 no para publicarlo en Google Play. Una versión futura firmada con otra clave puede pedir
@@ -39,11 +41,11 @@ que desinstales la anterior.
   Solo deja navegar por los archivos empaquetados.
 * `app/src/main/assets/www/js/core.js`: **port a JavaScript del motor de Python** (backtest,
   costos, estrategias, métricas y simulador QAOA de vector de estado).
-* `js/market.js` (velas, indicadores, explicador de velas), `js/lessons.js` (clases y generadores de práctica),
-  `js/tv.js` (gráfico de velas) y `js/ui-*.js` (pantallas).
+* `js/market.js` (velas diarias, semanales y mensuales, indicadores, explicador de velas, cotizaciones), `js/lessons.js` (clases y generadores de práctica),
+  `js/tv.js` (gráfico con tipos, paneles e indicadores) y `js/ui-*.js` (pantallas: lista, gráfico, aprender, práctica, más, estrategias, investigación).
 * `tests/lessons.test.js`: genera las prácticas de las 9 clases con 60 semillas y verifica que no haya opciones
   repetidas, valores inválidos ni fechas fuera de los datos, y que las respuestas calculables sean correctas.
-* `tests/core.test.js`: también compara SMA, EMA y RSI con pandas y valida las velas semanales. Además comprueba que el motor JS reproduce **exactamente** al de Python
+* `tests/core.test.js`: también compara SMA, EMA, RSI, Bandas de Bollinger y MACD con pandas, y valida las velas semanales, mensuales y Heikin Ashi. Además comprueba que el motor JS reproduce **exactamente** al de Python
   (error relativo < 1e-8; en la práctica ~1e-14) en 14 casos de BTC y ETH.
 * `app/src/main/assets/www/data/*.js`: precios y resultados, generados por `scripts/export_app_data.py`.
 
