@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+# Datos descargados: no se versionan (se regeneran con la caché local)
+data/cache/
+# Estado y registros de paper trading (locales del usuario)
+paper_trading/
+# Reportes generados ad hoc (el reporte del ejemplo sí se versiona en reports/example/)
+reports/*
+!reports/example/
