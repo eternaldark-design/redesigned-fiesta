@@ -206,7 +206,12 @@ def run_backtest(
     trade_sizes = held - pre_trade
     turnover = trade_sizes.abs().sum(axis=1)
     costs, net_ret, equity = apply_costs(
-        trade_sizes, gross_ret, config.cost_rates(prices), config.initial_capital, config.min_fee_usd
+        trade_sizes,
+        gross_ret,
+        config.cost_rates(prices),
+        config.initial_capital,
+        config.min_fee_usd,
+        commission_rate=(config.cost_model.commission_bps / 1e4) if config.cost_model else 0.0,
     )
 
     stacked = trade_sizes.stack()
@@ -251,7 +256,9 @@ def buy_and_hold(
     t0 = valid.index[0]
     p = prices.loc[t0:].ffill()
     entry_cost = sum(
-        max(config.entry_rate(c) * abs(w) * config.initial_capital, config.min_fee_usd if w != 0 else 0.0)
+        config.entry_rate(c) * abs(w) * config.initial_capital
+        + (max(0.0, config.min_fee_usd - (config.cost_model.commission_bps / 1e4 if config.cost_model else 0.0)
+               * abs(w) * config.initial_capital) if w != 0 else 0.0)
         for c, w in w0.items()
     )
     capital_after_cost = config.initial_capital - entry_cost

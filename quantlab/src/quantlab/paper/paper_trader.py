@@ -81,8 +81,15 @@ class PaperTrader:
         )
 
         fills = []
-        slip = self.config.slippage_bps / 1e4
-        comm = self.config.commission_bps / 1e4
+        cm = self.config.cost_model
+        if cm is not None:
+            comm = cm.commission_bps / 1e4
+            slip_by_asset = cm.current_rates(prices, self.config.vol_lookback) - comm
+            min_fee = cm.min_fee_usd
+        else:
+            comm = self.config.commission_bps / 1e4
+            slip_by_asset = pd.Series(self.config.slippage_bps / 1e4, index=prices.columns)
+            min_fee = 0.0
         for asset in prices.columns:
             px = float(last[asset])
             if not pd.notna(px):
@@ -90,12 +97,16 @@ class PaperTrader:
             cur_units = units.get(asset, 0.0)
             target_value = float(target_w[asset]) * equity
             delta_value = target_value - cur_units * px
-            if abs(delta_value) < self.min_trade_value:
+            # Mismo umbral de 'no operar' que el motor (|Δw| <= 1e-9) más el mínimo configurable en USD
+            if abs(delta_value) <= max(self.min_trade_value, 1e-9 * equity):
                 continue
             side = "BUY" if delta_value > 0 else "SELL"
+            slip = float(slip_by_asset[asset])
             fill_px = px * (1 + slip) if side == "BUY" else px * (1 - slip)
-            qty = delta_value / fill_px
-            fee = abs(delta_value) * comm
+            # La cantidad se fija al precio de referencia (así una venta total cierra exactamente la
+            # posición); el deslizamiento solo empeora el efectivo pagado o recibido.
+            qty = delta_value / px
+            fee = max(abs(delta_value) * comm, min_fee)
             units[asset] = cur_units + qty
             state["cash"] -= qty * fill_px + fee
             fill = {

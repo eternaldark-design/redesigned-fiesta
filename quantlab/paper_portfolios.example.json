@@ -1,0 +1,12 @@
+{
+  "_comentario": "Carteras de PAPER TRADING (simuladas). Copia este archivo, edítalo y pásalo con --portfolios. Los costos son supuestos ilustrativos.",
+  "portfolios": [
+    {"name": "btc_ma_10_50", "strategy": "ma_cross", "params": {"fast": 10, "slow": 50},
+     "tickers": ["BTC-USD"], "cost_model": "global_exchange_taker", "capital": 10000},
+    {"name": "btc_spectral", "strategy": "spectral_interference",
+     "params": {"periods": [20, 40, 80], "memory": 3.0, "entry_threshold": 0.0, "trend_filter": false},
+     "tickers": ["BTC-USD"], "cost_model": "global_exchange_taker", "capital": 10000},
+    {"name": "btc_hold_voltarget", "strategy": "always_long", "params": {},
+     "tickers": ["BTC-USD"], "cost_model": "global_exchange_taker", "capital": 10000}
+  ]
+}

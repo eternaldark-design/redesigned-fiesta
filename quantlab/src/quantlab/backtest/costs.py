@@ -3,7 +3,8 @@
 Costo de operar una fracción |Δw| del capital en el activo i, en la barra t:
 
     tasa_i(t) = comisión + medio_spread_i + k · σ_i(t-1)
-    costo_USD = max(comisión_mínima, tasa_i(t) · |Δw_i| · capital(t-1))
+    costo_USD = max(comisión_mínima, comisión · monto) + (tasa_i(t) − comisión) · monto
+    con monto = |Δw_i| · capital(t-1)
 
 * σ_i(t-1) es la volatilidad diaria estimada con datos hasta la barra anterior
   (causal). Modela que el deslizamiento crece cuando el mercado está agitado.
@@ -50,6 +51,17 @@ class CostModel:
         return bps / 1e4
 
 
+    def current_rates(self, prices: pd.DataFrame, vol_lookback: int = 30) -> pd.Series:
+        """Tasa para operar AHORA, al cierre de la última barra (σ con datos hasta esa barra).
+
+        Equivale a la fila siguiente de ``rates``; la usa el paper trading.
+        """
+        window = prices.pct_change(fill_method=None).tail(vol_lookback)
+        sigma = window.std().where(window.count() == vol_lookback).fillna(self.default_daily_vol)
+        hs = pd.Series({c: self.asset_half_spread_bps.get(c, self.half_spread_bps) for c in prices.columns})
+        return (self.commission_bps + hs + self.vol_slippage_coef * sigma * 1e4) / 1e4
+
+
 # --------------------------------------------------------------------------
 # Presets (SUPUESTOS editables; verificar con el exchange real)
 # --------------------------------------------------------------------------
@@ -93,11 +105,13 @@ def apply_costs(
     rates: pd.DataFrame,
     initial_capital: float,
     min_fee_usd: float = 0.0,
+    commission_rate: float = 0.0,
 ) -> tuple[pd.Series, pd.Series, pd.Series]:
     """Devuelve (costos como fracción del capital, retornos netos, equity).
 
     Sin comisión mínima es vectorizado. Con comisión mínima hace falta conocer el
     capital en USD de cada día, así que recorre el tiempo con un bucle (O(T·N)).
+    El mínimo se aplica solo a la parte de comisión; spread y deslizamiento se suman aparte.
     """
     cost_frac = (trade_sizes.abs() * rates.reindex_like(trade_sizes)).fillna(0.0)
     if min_fee_usd <= 0:
@@ -108,6 +122,7 @@ def apply_costs(
 
     traded = (trade_sizes.abs() > 1e-9).to_numpy()
     cf = cost_frac.to_numpy()
+    comm_frac = (trade_sizes.abs() * commission_rate).fillna(0.0).to_numpy()
     g = gross_ret.to_numpy()
     n = len(g)
     costs = np.zeros(n)
@@ -115,8 +130,8 @@ def apply_costs(
     eq = np.zeros(n)
     prev = initial_capital
     for t in range(n):
-        usd = cf[t] * prev
-        usd = np.where(traded[t], np.maximum(usd, min_fee_usd), 0.0)
+        comm_usd = np.maximum(comm_frac[t] * prev, min_fee_usd)
+        usd = np.where(traded[t], comm_usd + (cf[t] - comm_frac[t]) * prev, 0.0)
         costs[t] = usd.sum() / prev if prev > 0 else 0.0
         net[t] = g[t] - costs[t]
         prev = max(prev * (1 + net[t]), 0.0)
