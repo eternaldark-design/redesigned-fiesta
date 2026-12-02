@@ -23,6 +23,12 @@ costos, validación fuera de muestra y paper trading. No promete rentabilidad.
   estrategia supera a su benchmark con significancia
   ([`docs/resultados_fase2.md`](docs/resultados_fase2.md)).
 
+## App Android (APK)
+
+`android/dist/quantlab-0.3.0.apk` es una app offline (sin permiso de Internet) con un
+simulador de backtest en el teléfono, un laboratorio QAOA y los resultados de las fases
+1 y 2. Instalación y compilación en [`android/README.md`](android/README.md).
+
 ## Instalación
 
 ```bash

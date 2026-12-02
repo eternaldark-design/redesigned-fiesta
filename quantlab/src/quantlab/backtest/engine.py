@@ -268,6 +268,8 @@ def buy_and_hold(
     equity = (invested + cash).reindex(prices.index)
     equity = equity.fillna(config.initial_capital)
     net_ret = equity.pct_change().fillna(0.0)
+    # El costo de entrada debe aparecer en los retornos (si no, las métricas del benchmark lo omiten)
+    net_ret.loc[t0] = equity.loc[t0] / config.initial_capital - 1.0
     held = (p * units).div(invested + cash, axis=0).reindex(prices.index).fillna(0.0)
     # El peso "mantenido" durante la barra t es el que había al cierre de t-1
     held = held.shift(1).fillna(0.0)

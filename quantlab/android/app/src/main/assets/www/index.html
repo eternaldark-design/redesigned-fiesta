@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>quantlab</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="top">
+  <h1>quantlab</h1>
+  <div class="sub">Laboratorio de estrategias inspiradas en cuántica · solo investigación</div>
+</header>
+
+<main>
+  <!-- ============================================================ INICIO -->
+  <section class="view active" id="view-home">
+    <div class="warn"><b>Aviso de riesgo.</b> Esta app muestra backtests y simulaciones con datos históricos.
+      Todos los resultados y operaciones son <b>ilustrativos e hipotéticos</b>: no garantizan resultados futuros
+      y no son asesoría financiera. No conecta con ningún exchange ni envía órdenes. Las decisiones de inversión
+      son tuyas; con montos importantes consulta a un profesional regulado (en Perú, supervisado por la SMV).</div>
+
+    <div class="card">
+      <h2 style="margin-top:0">Qué puedes hacer aquí</h2>
+      <ul class="clean">
+        <li><b>Simulador:</b> prueba el cruce de medias, la estrategia de interferencia espectral o "siempre largo"
+          con BTC o ETH, con costos realistas, y compárala con comprar y mantener.</li>
+        <li><b>Laboratorio QAOA:</b> ejecuta en el teléfono un circuito cuántico simulado que elige una cartera de 3 criptos y
+          compáralo con la fuerza bruta clásica.</li>
+        <li><b>Resultados:</b> lo que encontramos en las fases 1 y 2 (walk-forward, sesgo de supervivencia, costos, soles).</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">¿Qué es cuántico de verdad?</h2>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Componente</th><th>Física cuántica</th><th>En realidad es…</th></tr></thead>
+        <tbody>
+          <tr><td>Superposición de ondas ψ = Σ aₖ</td><td>No</td><td>Análisis de Fourier clásico</td></tr>
+          <tr><td>Interferencia |ψ|²</td><td>No</td><td>Igual que en ondas clásicas</td></tr>
+          <tr><td>Circuito QAOA</td><td>Sí (algoritmo real)</td><td>Simulado en CPU: sin ventaja</td></tr>
+          <tr><td>"El mercado es cuántico"</td><td>No</td><td>Marketing</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small muted">El mercado no es un sistema cuántico. Las herramientas compartidas (amplitudes complejas,
+        espacios vectoriales) son álgebra lineal y se juzgan por su desempeño fuera de muestra, con costos.</p>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">Lo esencial de los resultados</h2>
+      <ul class="clean" id="home-findings"></ul>
+      <p class="small muted" id="data-source"></p>
+    </div>
+  </section>
+
+  <!-- ============================================================ SIMULADOR -->
+  <section class="view" id="view-sim">
+    <h2>Simulador de backtest</h2>
+    <p class="small muted">Regla sin mirar el futuro: la señal del cierre de un día se ejecuta al día siguiente.
+      El tamaño de posición busca 40 % de volatilidad anual (sin apalancamiento).</p>
+    <div class="card">
+      <div class="grid2">
+        <label class="field">Activo
+          <select id="sim-asset"><option value="BTC-USD">Bitcoin (BTC)</option><option value="ETH-USD">Ethereum (ETH)</option></select>
+        </label>
+        <label class="field">Estrategia
+          <select id="sim-strategy">
+            <option value="ma_cross">Cruce de medias (clásica)</option>
+            <option value="spectral">Interferencia espectral ("cuántica")</option>
+            <option value="always_long">Siempre largo + vol-target</option>
+          </select>
+        </label>
+      </div>
+      <div id="sim-params" class="grid2" style="margin-top:10px"></div>
+      <div class="grid2" style="margin-top:10px">
+        <label class="field">Costos (supuestos)
+          <select id="sim-cost"></select>
+        </label>
+        <label class="field">Capital inicial (USD)
+          <input type="number" id="sim-capital" value="10000" min="100" step="100" inputmode="numeric">
+        </label>
+      </div>
+      <div style="margin-top:10px">
+        <div class="small muted" style="margin-bottom:4px">Período a evaluar</div>
+        <div class="seg" id="sim-period"></div>
+      </div>
+      <button class="primary" id="sim-run">Simular</button>
+    </div>
+    <div id="sim-out"></div>
+  </section>
+
+  <!-- ============================================================ QAOA -->
+  <section class="view" id="view-qaoa">
+    <h2>Laboratorio QAOA</h2>
+    <p class="small muted">Elige 3 de 8 criptos minimizando
+      C(z) = q·zᵀΣz/K² − μᵀz/K + P·(Σz − K)². μ y Σ se estiman con los 90 días previos a la fecha elegida.
+      El circuito (1 capa, 8 qubits, 256 amplitudes) se simula aquí mismo y se compara con la fuerza bruta exacta.</p>
+    <div class="card">
+      <label class="field">Fecha del rebalanceo: <b id="q-date-label" style="color:var(--text)"></b>
+        <input type="range" id="q-date" min="0" max="100" value="50" style="width:100%; min-height:36px">
+      </label>
+      <div class="grid2" style="margin-top:8px">
+        <label class="field">Activos a elegir (K)
+          <select id="q-k"><option>2</option><option selected>3</option><option>4</option></select>
+        </label>
+        <label class="field">Aversión al riesgo (q)
+          <select id="q-q"><option value="0.5">0.5 (más retorno)</option><option value="1" selected>1</option><option value="3">3 (menos riesgo)</option></select>
+        </label>
+      </div>
+      <button class="primary" id="q-run">Ejecutar circuito</button>
+    </div>
+    <div id="q-out"></div>
+  </section>
+
+  <!-- ============================================================ RESULTADOS -->
+  <section class="view" id="view-results">
+    <h2>Resultados de la investigación</h2>
+    <div id="res-out"></div>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-view="home" class="active" aria-label="Inicio">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+  <button data-view="sim" aria-label="Simulador">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></svg>Simulador</button>
+  <button data-view="qaoa" aria-label="QAOA">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg>QAOA</button>
+  <button data-view="results" aria-label="Resultados">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/></svg>Resultados</button>
+</nav>
+
+<script src="data/prices.js"></script>
+<script src="data/results.js"></script>
+<script src="js/core.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

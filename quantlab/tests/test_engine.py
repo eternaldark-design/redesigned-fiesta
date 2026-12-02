@@ -151,6 +151,8 @@ def test_buy_and_hold_matches_price_ratio():
     expected = 10_000 * (1 - 0.002) * 130 / 100
     np.testing.assert_allclose(bh.equity.iloc[-1], expected)
     assert bh.n_trades == 1
+    # El costo de entrada se refleja en los retornos (métricas coherentes con la equity)
+    np.testing.assert_allclose((1 + bh.returns).prod() * 10_000, expected)
 
 
 def test_metrics_basic_values():
