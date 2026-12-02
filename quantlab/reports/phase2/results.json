@@ -1,0 +1,611 @@
+{
+  "note": "Resultados ilustrativos e hipotéticos (backtest).",
+  "cost_presets": {
+    "flat_phase1": {
+      "description": "El supuesto de la fase 1: 10 bps de comisión + 10 bps de deslizamiento fijo.",
+      "commission_bps": 10,
+      "half_spread_bps": 10,
+      "vol_slippage_coef": 0.0,
+      "min_fee_usd": 0.0
+    },
+    "global_exchange_taker": {
+      "description": "Exchange internacional grande, órdenes taker, nivel minorista básico. Spread muy angosto en BTC/ETH y más ancho en altcoins; el deslizamiento crece con la volatilidad.",
+      "commission_bps": 10,
+      "half_spread_bps": 5,
+      "vol_slippage_coef": 0.03,
+      "min_fee_usd": 0.0
+    },
+    "local_broker_retail": {
+      "description": "App o bróker minorista con precio 'todo incluido' (spread amplio de ~1 % ida y vuelta por lado) y comisión mínima de USD 1. Representa plataformas de compra simple.",
+      "commission_bps": 50,
+      "half_spread_bps": 50,
+      "vol_slippage_coef": 0.05,
+      "min_fee_usd": 1.0
+    }
+  },
+  "cost_sensitivity": [
+    {
+      "costos": "flat_phase1",
+      "estrategia": "Comprar y mantener",
+      "período": "2018→hoy",
+      "cagr": 0.1795151027,
+      "sharpe": 0.580867092,
+      "max_drawdown": -0.8153271114,
+      "ann_vol": 0.6298433042,
+      "n_trades": 1.0,
+      "exposure_time": 0.999692969,
+      "cost_drag_annual": 0.0002241326
+    },
+    {
+      "costos": "flat_phase1",
+      "estrategia": "Comprar y mantener",
+      "período": "prueba (2024-09→)",
+      "cagr": 0.0439149896,
+      "sharpe": 0.3172969063,
+      "max_drawdown": -0.53059983,
+      "ann_vol": 0.4410157622,
+      "n_trades": 0.0,
+      "exposure_time": 1.0,
+      "cost_drag_annual": 0.0
+    },
+    {
+      "costos": "flat_phase1",
+      "estrategia": "Siempre largo + vol-target",
+      "período": "2018→hoy",
+      "cagr": 0.1758818284,
+      "sharpe": 0.5959826792,
+      "max_drawdown": -0.6507078055,
+      "ann_vol": 0.4232623321,
+      "n_trades": 2519.0,
+      "exposure_time": 0.9904820387,
+      "cost_drag_annual": 0.0109430511
+    },
+    {
+      "costos": "flat_phase1",
+      "estrategia": "Siempre largo + vol-target",
+      "período": "prueba (2024-09→)",
+      "cagr": -0.0038261089,
+      "sharpe": 0.1843183697,
+      "max_drawdown": -0.5247015529,
+      "ann_vol": 0.3886225913,
+      "n_trades": 446.0,
+      "exposure_time": 1.0,
+      "cost_drag_annual": 0.0080665007
+    },
+    {
+      "costos": "flat_phase1",
+      "estrategia": "Cruce de medias 10/50",
+      "período": "2018→hoy",
+      "cagr": 0.2544405374,
+      "sharpe": 0.9124399958,
+      "max_drawdown": -0.4333888959,
+      "ann_vol": 0.2961154267,
+      "n_trades": 1306.0,
+      "exposure_time": 0.5004605465,
+      "cost_drag_annual": 0.0188978973
+    },
+    {
+      "costos": "flat_phase1",
+      "estrategia": "Cruce de medias 10/50",
+      "período": "prueba (2024-09→)",
+      "cagr": 0.1450374951,
+      "sharpe": 0.6461179329,
+      "max_drawdown": -0.3540957221,
+      "ann_vol": 0.2623346867,
+      "n_trades": 213.0,
+      "exposure_time": 0.5423312883,
+      "cost_drag_annual": 0.0220192659
+    },
+    {
+      "costos": "flat_phase1",
+      "estrategia": "Interferencia espectral",
+      "período": "2018→hoy",
+      "cagr": -0.1192469055,
+      "sharpe": -0.2831027074,
+      "max_drawdown": -0.7286381523,
+      "ann_vol": 0.2929593903,
+      "n_trades": 1196.0,
+      "exposure_time": 0.4350629414,
+      "cost_drag_annual": 0.0285448122
+    },
+    {
+      "costos": "flat_phase1",
+      "estrategia": "Interferencia espectral",
+      "período": "prueba (2024-09→)",
+      "cagr": -0.3414280105,
+      "sharpe": -1.371196836,
+      "max_drawdown": -0.6414145231,
+      "ann_vol": 0.2763064345,
+      "n_trades": 254.0,
+      "exposure_time": 0.4674846626,
+      "cost_drag_annual": 0.0285558347
+    },
+    {
+      "costos": "global_exchange_taker",
+      "estrategia": "Comprar y mantener",
+      "período": "2018→hoy",
+      "cagr": 0.1795151027,
+      "sharpe": 0.580867092,
+      "max_drawdown": -0.8153271114,
+      "ann_vol": 0.6298433042,
+      "n_trades": 1.0,
+      "exposure_time": 0.999692969,
+      "cost_drag_annual": 0.000123273
+    },
+    {
+      "costos": "global_exchange_taker",
+      "estrategia": "Comprar y mantener",
+      "período": "prueba (2024-09→)",
+      "cagr": 0.0439149896,
+      "sharpe": 0.3172969063,
+      "max_drawdown": -0.53059983,
+      "ann_vol": 0.4410157622,
+      "n_trades": 0.0,
+      "exposure_time": 1.0,
+      "cost_drag_annual": 0.0
+    },
+    {
+      "costos": "global_exchange_taker",
+      "estrategia": "Siempre largo + vol-target",
+      "período": "2018→hoy",
+      "cagr": 0.1754937708,
+      "sharpe": 0.5952013118,
+      "max_drawdown": -0.6508584272,
+      "ann_vol": 0.4232646253,
+      "n_trades": 2519.0,
+      "exposure_time": 0.9904820387,
+      "cost_drag_annual": 0.0112724096
+    },
+    {
+      "costos": "global_exchange_taker",
+      "estrategia": "Siempre largo + vol-target",
+      "período": "prueba (2024-09→)",
+      "cagr": -0.0033474643,
+      "sharpe": 0.1855547834,
+      "max_drawdown": -0.5245419557,
+      "ann_vol": 0.3886239244,
+      "n_trades": 446.0,
+      "exposure_time": 1.0,
+      "cost_drag_annual": 0.0075857551
+    },
+    {
+      "costos": "global_exchange_taker",
+      "estrategia": "Cruce de medias 10/50",
+      "período": "2018→hoy",
+      "cagr": 0.2556363849,
+      "sharpe": 0.9156010193,
+      "max_drawdown": -0.4339502288,
+      "ann_vol": 0.2961422443,
+      "n_trades": 1306.0,
+      "exposure_time": 0.5004605465,
+      "cost_drag_annual": 0.0179373153
+    },
+    {
+      "costos": "global_exchange_taker",
+      "estrategia": "Cruce de medias 10/50",
+      "período": "prueba (2024-09→)",
+      "cagr": 0.148984174,
+      "sharpe": 0.6591841301,
+      "max_drawdown": -0.3519644822,
+      "ann_vol": 0.2623698013,
+      "n_trades": 213.0,
+      "exposure_time": 0.5423312883,
+      "cost_drag_annual": 0.0185684021
+    },
+    {
+      "costos": "global_exchange_taker",
+      "estrategia": "Interferencia espectral",
+      "período": "2018→hoy",
+      "cagr": -0.1176653144,
+      "sharpe": -0.2770531081,
+      "max_drawdown": -0.7242878595,
+      "ann_vol": 0.292923375,
+      "n_trades": 1196.0,
+      "exposure_time": 0.4350629414,
+      "cost_drag_annual": 0.0267625472
+    },
+    {
+      "costos": "global_exchange_taker",
+      "estrategia": "Interferencia espectral",
+      "período": "prueba (2024-09→)",
+      "cagr": -0.3386850401,
+      "sharpe": -1.3562767954,
+      "max_drawdown": -0.6381249096,
+      "ann_vol": 0.2762888715,
+      "n_trades": 254.0,
+      "exposure_time": 0.4674846626,
+      "cost_drag_annual": 0.0244095113
+    },
+    {
+      "costos": "local_broker_retail",
+      "estrategia": "Comprar y mantener",
+      "período": "2018→hoy",
+      "cagr": 0.1795151027,
+      "sharpe": 0.580867092,
+      "max_drawdown": -0.8153271114,
+      "ann_vol": 0.6298433042,
+      "n_trades": 1.0,
+      "exposure_time": 0.999692969,
+      "cost_drag_annual": 0.0011206632
+    },
+    {
+      "costos": "local_broker_retail",
+      "estrategia": "Comprar y mantener",
+      "período": "prueba (2024-09→)",
+      "cagr": 0.0439149896,
+      "sharpe": 0.3172969063,
+      "max_drawdown": -0.53059983,
+      "ann_vol": 0.4410157622,
+      "n_trades": 0.0,
+      "exposure_time": 1.0,
+      "cost_drag_annual": 0.0
+    },
+    {
+      "costos": "local_broker_retail",
+      "estrategia": "Siempre largo + vol-target",
+      "período": "2018→hoy",
+      "cagr": 0.1039466158,
+      "sharpe": 0.4468474181,
+      "max_drawdown": -0.6771618995,
+      "ann_vol": 0.423226124,
+      "n_trades": 2519.0,
+      "exposure_time": 0.9904820387,
+      "cost_drag_annual": 0.0740825689
+    },
+    {
+      "costos": "local_broker_retail",
+      "estrategia": "Siempre largo + vol-target",
+      "período": "prueba (2024-09→)",
+      "cagr": -0.0419102622,
+      "sharpe": 0.0839623378,
+      "max_drawdown": -0.543794252,
+      "ann_vol": 0.3884905971,
+      "n_trades": 446.0,
+      "exposure_time": 1.0,
+      "cost_drag_annual": 0.0470782044
+    },
+    {
+      "costos": "local_broker_retail",
+      "estrategia": "Cruce de medias 10/50",
+      "período": "2018→hoy",
+      "cagr": 0.1443255928,
+      "sharpe": 0.6014000641,
+      "max_drawdown": -0.5037946485,
+      "ann_vol": 0.2968136935,
+      "n_trades": 1306.0,
+      "exposure_time": 0.5004605465,
+      "cost_drag_annual": 0.1105816817
+    },
+    {
+      "costos": "local_broker_retail",
+      "estrategia": "Cruce de medias 10/50",
+      "período": "prueba (2024-09→)",
+      "cagr": 0.0364977814,
+      "sharpe": 0.2664532123,
+      "max_drawdown": -0.4084939339,
+      "ann_vol": 0.2628536257,
+      "n_trades": 213.0,
+      "exposure_time": 0.5423312883,
+      "cost_drag_annual": 0.1214802184
+    },
+    {
+      "costos": "local_broker_retail",
+      "estrategia": "Interferencia espectral",
+      "período": "2018→hoy",
+      "cagr": -0.2489150615,
+      "sharpe": -0.8203001309,
+      "max_drawdown": -0.9302058208,
+      "ann_vol": 0.294522515,
+      "n_trades": 1196.0,
+      "exposure_time": 0.4350629414,
+      "cost_drag_annual": 0.1872040733
+    },
+    {
+      "costos": "local_broker_retail",
+      "estrategia": "Interferencia espectral",
+      "período": "prueba (2024-09→)",
+      "cagr": -0.4506247733,
+      "sharpe": -2.0094906576,
+      "max_drawdown": -0.7555326426,
+      "ann_vol": 0.2783306867,
+      "n_trades": 254.0,
+      "exposure_time": 0.4674846626,
+      "cost_drag_annual": 0.2089882407
+    }
+  ],
+  "walk_forward_bootstrap": {
+    "oos_start": "2020-01-01",
+    "cost_model": "global_exchange_taker",
+    "table": {
+      "Siempre largo + vol-target": {
+        "cagr": 0.2309801523,
+        "sharpe": 0.7069951734,
+        "max_drawdown": -0.6508584272,
+        "ann_vol": 0.420488584,
+        "n_trades": 1884.0,
+        "exposure_time": 1.0,
+        "cost_drag_annual": 0.0104853691,
+        "sharpe_diff": -0.1101524422,
+        "diff_ci_low": -0.3707767614,
+        "diff_ci_high": 0.1299418021,
+        "p_diff_le_0": 0.8305,
+        "strategy_sharpe_ci_low": -0.1461809721,
+        "strategy_sharpe_ci_high": 1.5758211418
+      },
+      "Cruce de medias (WF)": {
+        "cagr": 0.0295283043,
+        "sharpe": 0.2531670394,
+        "max_drawdown": -0.5519754787,
+        "ann_vol": 0.3157903931,
+        "n_trades": 1037.0,
+        "exposure_time": 0.5346260388,
+        "cost_drag_annual": 0.0157213359,
+        "sharpe_diff": -0.5639805763,
+        "diff_ci_low": -1.2093650195,
+        "diff_ci_high": 0.0812545111,
+        "p_diff_le_0": 0.956,
+        "strategy_sharpe_ci_low": -0.6543237346,
+        "strategy_sharpe_ci_high": 1.1649974196
+      },
+      "Interferencia espectral (WF)": {
+        "cagr": -0.1072982981,
+        "sharpe": -0.2514630562,
+        "max_drawdown": -0.6134084213,
+        "ann_vol": 0.2846782865,
+        "n_trades": 852.0,
+        "exposure_time": 0.3731697665,
+        "cost_drag_annual": 0.0363082936,
+        "sharpe_diff": -1.0686106718,
+        "diff_ci_low": -1.7049600033,
+        "diff_ci_high": -0.4172083303,
+        "p_diff_le_0": 0.9995,
+        "strategy_sharpe_ci_low": -0.9079213304,
+        "strategy_sharpe_ci_high": 0.5318906473
+      },
+      "Comprar y mantener": {
+        "cagr": 0.3571615952,
+        "sharpe": 0.8171476156,
+        "max_drawdown": -0.7663456371,
+        "ann_vol": 0.5909468835,
+        "n_trades": 0.0,
+        "exposure_time": 1.0,
+        "cost_drag_annual": 0.0,
+        "sharpe_diff": null,
+        "diff_ci_low": null,
+        "diff_ci_high": null,
+        "p_diff_le_0": null,
+        "strategy_sharpe_ci_low": 0.0312898274,
+        "strategy_sharpe_ci_high": 1.6441515008
+      }
+    }
+  },
+  "pbo": {
+    "Cruce de medias": {
+      "pbo": 0.5216450216450217,
+      "n_combinations": 924,
+      "n_configs": 8,
+      "median_oos_rank": 0.4444444444444444,
+      "mean_oos_sharpe_of_selected": 0.697467159736034
+    },
+    "Interferencia espectral": {
+      "pbo": 0.8679653679653679,
+      "n_combinations": 924,
+      "n_configs": 24,
+      "median_oos_rank": 0.2,
+      "mean_oos_sharpe_of_selected": -0.5985175188249484
+    }
+  },
+  "pen": {
+    "usdpen_start": 3.1677000522613525,
+    "usdpen_end": 3.4677999019622803,
+    "fx_spread_bps": 50.0,
+    "table": {
+      "Comprar y mantener BTC": {
+        "cagr_usd": 0.17951510268516335,
+        "cagr_pen": 0.19154056074574055,
+        "final_pen": 149810.4333548364,
+        "initial_pen": 31677.000522613525
+      },
+      "Cruce de medias 10/50": {
+        "cagr_usd": 0.2556363848564489,
+        "cagr_pen": 0.2684379188521153,
+        "final_pen": 261759.2251003984,
+        "initial_pen": 31677.000522613525
+      }
+    },
+    "pen_change_pct": 0.0947374576979576
+  },
+  "survivorship": {
+    "pit_universe": [
+      "BTC-USD",
+      "ETH-USD",
+      "XRP-USD",
+      "BCH-USD",
+      "ADA-USD",
+      "LTC-USD",
+      "XEM-USD",
+      "XLM-USD",
+      "DASH-USD",
+      "NEO-USD",
+      "EOS-USD",
+      "XMR-USD",
+      "TRX-USD",
+      "BTG-USD",
+      "ICX-USD",
+      "QTUM-USD",
+      "ETC-USD",
+      "LSK-USD"
+    ],
+    "missing_from_yahoo": [
+      "MIOTA (IOTA)",
+      "XRB (NANO)"
+    ],
+    "survivor_universe": [
+      "BTC-USD",
+      "ETH-USD",
+      "XRP-USD",
+      "LTC-USD",
+      "BCH-USD",
+      "ADA-USD",
+      "XLM-USD",
+      "DOGE-USD"
+    ],
+    "start": "2018-04-01",
+    "table": {
+      "Igual peso supervivientes de hoy (fase 1)": {
+        "cagr": 0.1968106401,
+        "sharpe": 0.6340509361,
+        "max_drawdown": -0.8926587312,
+        "ann_vol": 0.875730439,
+        "n_trades": 0.0,
+        "exposure_time": 1.0,
+        "cost_drag_annual": 0.0
+      },
+      "Igual peso top-20 de 2018 (point-in-time)": {
+        "cagr": 0.0851668126,
+        "sharpe": 0.4717520979,
+        "max_drawdown": -0.8807319293,
+        "ann_vol": 0.6916585428,
+        "n_trades": 0.0,
+        "exposure_time": 1.0,
+        "cost_drag_annual": 0.0
+      },
+      "BTC comprar y mantener": {
+        "cagr": 0.2804130675,
+        "sharpe": 0.7138865914,
+        "max_drawdown": -0.7663456371,
+        "ann_vol": 0.6087224596,
+        "n_trades": 0.0,
+        "exposure_time": 1.0,
+        "cost_drag_annual": 0.0
+      },
+      "Cartera fuerza bruta (supervivientes)": {
+        "cagr": 0.0487415173,
+        "sharpe": 0.3087956532,
+        "max_drawdown": -0.5659723625,
+        "ann_vol": 0.3000254355,
+        "n_trades": 5850.0,
+        "exposure_time": 0.6060606061,
+        "cost_drag_annual": 0.0200565076
+      },
+      "Cartera fuerza bruta (PIT)": {
+        "cagr": 0.1148074284,
+        "sharpe": 0.5131356597,
+        "max_drawdown": -0.4851511416,
+        "ann_vol": 0.3000431642,
+        "n_trades": 6622.0,
+        "exposure_time": 0.6871843434,
+        "cost_drag_annual": 0.0215521156
+      },
+      "Cartera QAOA simulado (PIT)": {
+        "cagr": 0.1686452736,
+        "sharpe": 0.6668691032,
+        "max_drawdown": -0.4726456758,
+        "ann_vol": 0.3026998351,
+        "n_trades": 6623.0,
+        "exposure_time": 0.6871843434,
+        "cost_drag_annual": 0.0223196623
+      }
+    },
+    "pit_coin_total_return_since_2018": {
+      "BTC-USD": 3.3634601225186493,
+      "ETH-USD": 1.1444500531244692,
+      "XRP-USD": -0.6061111866165798,
+      "BCH-USD": -0.9124824274334674,
+      "ADA-USD": -0.7986981584047426,
+      "LTC-USD": -0.8122803325830067,
+      "XEM-USD": -0.9996268094898026,
+      "XLM-USD": -0.744039681502926,
+      "DASH-USD": -0.966517389732742,
+      "NEO-USD": -0.980659580262651,
+      "EOS-USD": -0.9929534185282062,
+      "XMR-USD": 0.07230648935714412,
+      "TRX-USD": 4.629369541372413,
+      "BTG-USD": -0.9988591786039995,
+      "ICX-USD": -0.982708948500342,
+      "QTUM-USD": -0.9889016966761628,
+      "ETC-USD": -0.8384448570991558,
+      "LSK-USD": -0.9937926673576918
+    },
+    "qaoa_found_optimum_rate": 0.7572815533980582,
+    "qaoa_same_selection_as_brute_rate": 0.7572815533980582,
+    "qaoa_mean_p_optimal": 0.006108670354745057,
+    "n_rebalances": 103,
+    "fraction_in_cash": 0.2912621359223301,
+    "liquidity_filter": "top 10 por volumen en USD (mediana 30 días), 90 días de historia mínima",
+    "random_control": {
+      "n_seeds": 30,
+      "cagr_median": 0.08230126824653539,
+      "cagr_p10": 0.016008036001569637,
+      "cagr_p90": 0.13214828156128286,
+      "sharpe_median": 0.42171543137813594,
+      "brute_sharpe_percentile": 0.7333333333333333,
+      "qaoa_sharpe_percentile": 0.9333333333333333
+    },
+    "qaoa_by_seed": [
+      {
+        "seed": 0,
+        "qaoa_cagr": 0.16864527356797465,
+        "qaoa_sharpe": 0.6668691031632882,
+        "topk_classical_cagr": 0.11257282359614051,
+        "topk_classical_sharpe": 0.5065982226981948
+      },
+      {
+        "seed": 1,
+        "qaoa_cagr": 0.15052236151203036,
+        "qaoa_sharpe": 0.6184434564855351,
+        "topk_classical_cagr": 0.09612355161916009,
+        "topk_classical_sharpe": 0.4549269620321064
+      },
+      {
+        "seed": 2,
+        "qaoa_cagr": 0.12477700697523142,
+        "qaoa_sharpe": 0.541663868456709,
+        "topk_classical_cagr": 0.1227223977216414,
+        "topk_classical_sharpe": 0.5362848117040239
+      },
+      {
+        "seed": 3,
+        "qaoa_cagr": 0.12715527316426467,
+        "qaoa_sharpe": 0.5512792310342873,
+        "topk_classical_cagr": 0.10721811564553829,
+        "topk_classical_sharpe": 0.4915441133613646
+      },
+      {
+        "seed": 4,
+        "qaoa_cagr": 0.13147482076396555,
+        "qaoa_sharpe": 0.5616512991683182,
+        "topk_classical_cagr": 0.09955295358882732,
+        "topk_classical_sharpe": 0.4682158968440448
+      }
+    ],
+    "bootstrap_vs_ew_pit": {
+      "fuerza bruta": {
+        "sharpe_strategy": 0.5131356597080453,
+        "sharpe_benchmark": 0.4717520979065319,
+        "sharpe_diff": 0.041383561801513424,
+        "diff_ci_low": -0.5364509111347923,
+        "diff_ci_high": 0.645173175227011,
+        "p_diff_le_0": 0.4595,
+        "strategy_sharpe_ci_low": -0.15644801379558798,
+        "strategy_sharpe_ci_high": 1.2382345226107614,
+        "n_obs": 3168,
+        "block": 20.0,
+        "n_boot": 2000
+      },
+      "QAOA": {
+        "sharpe_strategy": 0.6668691031632882,
+        "sharpe_benchmark": 0.4717520979065319,
+        "sharpe_diff": 0.1951170052567563,
+        "diff_ci_low": -0.3855317961072784,
+        "diff_ci_high": 0.7886458022673304,
+        "p_diff_le_0": 0.2775,
+        "strategy_sharpe_ci_low": -0.002773013271290536,
+        "strategy_sharpe_ci_high": 1.3657513358403333,
+        "n_obs": 3168,
+        "block": 20.0,
+        "n_boot": 2000
+      }
+    }
+  }
+}

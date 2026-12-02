@@ -9,3 +9,4 @@ paper_trading/
 # Reportes generados ad hoc (el reporte del ejemplo sí se versiona en reports/example/)
 reports/*
 !reports/example/
+!reports/phase2/

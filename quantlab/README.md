@@ -12,10 +12,16 @@ costos, validación fuera de muestra y paper trading. No promete rentabilidad.
 > Con montos importantes, consulta a un profesional regulado (en Perú, entidades
 > supervisadas por la SMV).
 
-**Resultado de la fase 1, en una línea:** la estrategia "cuántica" de
-interferencia espectral pierde contra comprar y mantener y contra un cruce de
-medias clásico, y la cartera con QAOA simulado no supera al benchmark. Detalles
-en [`docs/resultados_fase1.md`](docs/resultados_fase1.md).
+**Resultados en una línea:**
+
+* **Fase 1:** la estrategia "cuántica" de interferencia espectral pierde contra
+  comprar y mantener y contra un cruce de medias clásico
+  ([`docs/resultados_fase1.md`](docs/resultados_fase1.md)).
+* **Fase 2:** con costos realistas, un universo sin sesgo de supervivencia y
+  pruebas estadísticas, la espectral pierde de forma significativa (PBO 0.87).
+  El sesgo de supervivencia inflaba unos 11 puntos anuales al benchmark. Ninguna
+  estrategia supera a su benchmark con significancia
+  ([`docs/resultados_fase2.md`](docs/resultados_fase2.md)).
 
 ## Instalación
 
@@ -23,7 +29,7 @@ en [`docs/resultados_fase1.md`](docs/resultados_fase1.md).
 cd quantlab
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
-pytest                                               # 42 pruebas
+pytest                                               # 65 pruebas
 ```
 
 Requiere Python ≥ 3.10 y acceso a `query1/query2.finance.yahoo.com` para
@@ -36,6 +42,13 @@ descargar datos. Sin red, usa `--synthetic`.
 python scripts/run_example.py            # datos históricos reales (caché en data/cache/)
 python scripts/run_example.py --synthetic
 python scripts/run_example.py --refresh  # trae las velas más recientes
+
+# Fase 2: costos por exchange, universo point-in-time, soles, bootstrap y PBO (~5 min)
+python scripts/run_phase2.py
+
+# Paper trading diario de varias carteras (+ seguimiento paper vs. backtest)
+python scripts/paper_daily.py --portfolios paper_portfolios.example.json
+python scripts/paper_daily.py --portfolios paper_portfolios.example.json --backfill 60   # simular 60 días
 
 # CLI
 quantlab download BTC-USD ETH-USD --start 2018-01-01
@@ -62,18 +75,19 @@ print(res.metrics(), buy_and_hold(prices, cfg).metrics())
 ```
 quantlab/
 ├── src/quantlab/
-│   ├── data/          descarga yfinance + caché Parquet/CSV, datos sintéticos etiquetados
+│   ├── data/          yfinance + caché, sintéticos, universo point-in-time, deslistado, USD/PEN
 │   ├── strategies/    interfaz Strategy, cruce de medias, interferencia espectral, cartera QAOA
-│   ├── backtest/      motor vectorizado, métricas (Sharpe, DD, PSR, DSR), validación
+│   ├── backtest/      motor, costos por exchange, métricas (PSR, DSR), validación, bootstrap, PBO
 │   ├── reports/       gráficos PNG y reporte HTML autocontenido
-│   ├── paper/         paper trading (registro JSONL, estado JSON)
+│   ├── paper/         paper trading (JSONL/JSON), carteras en JSON, seguimiento vs. backtest
 │   ├── execution/     salvaguarda: ejecución real DESACTIVADA y sin conector
 │   └── cli.py
-├── scripts/run_example.py
+├── scripts/           run_example.py (fase 1), run_phase2.py, paper_daily.py
 ├── tests/             pruebas (look-ahead, costos, causalidad, QAOA, validación)
-├── docs/              modelos_cuanticos.md, resultados_fase1.md
+├── docs/              modelos_cuanticos.md, resultados_fase1.md, resultados_fase2.md
 ├── data/cache/        (no versionado)
-└── reports/example/   reporte del ejemplo
+├── paper_portfolios.example.json
+└── reports/           example/ (fase 1), phase2/
 ```
 
 ## Cómo evita los errores clásicos
@@ -82,8 +96,10 @@ quantlab/
 |---|---|---|
 | **Look-ahead bias** | La señal de la vela t se ejecuta en t+1 (`execution_lag ≥ 1`, lag 0 prohibido). La volatilidad usa solo el pasado. | `tests/test_engine.py`: shocks futuros no cambian el pasado; una señal "oráculo" solo gana si mira el futuro. `tests/test_strategies.py`: cada estrategia da la misma señal con datos truncados. |
 | **Sobreajuste** | Selección solo en entrenamiento, walk-forward, grilla de robustez, Deflated Sharpe, exposición mínima para ser elegible. | `tests/test_validation.py` |
-| **Sesgo de supervivencia** | **No mitigado:** Yahoo solo tiene monedas vivas. Se advierte en reportes y documentación. | — |
-| **Costos** | Comisión + deslizamiento sobre la rotación, incluido el rebalanceo por drift. | `test_costs_are_charged_on_turnover` |
+| **Sesgo de supervivencia** | Universo point-in-time (top 20 de enero de 2018), filtro de liquidez causal y pérdida explícita al dejar de cotizar. Residual: IOTA y NANO no tienen datos. | `tests/test_universe_fx.py` |
+| **Costos** | Comisión + medio spread por activo + deslizamiento según la volatilidad pasada + comisión mínima en USD (presets editables). | `tests/test_costs.py` |
+| **Suerte estadística** | Bootstrap estacionario por bloques de la diferencia de Sharpe; PBO por CSCV; controles con selección aleatoria. | `tests/test_stats.py` |
+| **Paper ≠ backtest** | El paper trading, vela a vela, debe reproducir al backtest (< 0.1 %). | `tests/test_paper_tracking.py` |
 | **Comparación injusta** | Siempre contra comprar y mantener, y además contra "siempre largo + vol-target" (aísla el timing del tamaño de posición). | — |
 
 ## Configuración del motor (`BacktestConfig`)
@@ -99,11 +115,16 @@ quantlab/
 | `allow_short` | False | solo largo/fuera (lo habitual en cripto spot) |
 | `rebalance_band` | 0.0 | >0 evita micro-rebalanceos (motor con bucle) |
 | `periods_per_year` | 365 | cripto opera 24/7 |
+| `cost_model` | None | preset (`flat_phase1`, `global_exchange_taker`, `local_broker_retail`) o un `CostModel`; reemplaza a commission/slippage |
 
 ## Paper trading y ejecución real
 
-`quantlab paper` calcula la señal con la última vela cerrada y simula el llenado
-al cierre ± deslizamiento. Escribe en `paper_trading/<nombre>_log.jsonl`, con
+`scripts/paper_daily.py` (o `quantlab paper` para una sola cartera) calcula la
+señal con la última vela cerrada y simula el llenado al cierre ± deslizamiento,
+con el modelo de costos de cada cartera. Es idempotente (no repite una vela) y
+genera `paper_trading/tracking.json` con la divergencia paper vs. backtest. Las
+instrucciones de cron y del Programador de tareas de Windows están en la
+cabecera del script. Escribe en `paper_trading/<nombre>_log.jsonl`, con
 cada línea etiquetada `"mode": "PAPER (simulado, sin órdenes reales)"`, y guarda
 el estado. Para correrlo a diario, prográmalo con cron o el Programador de tareas
 después de las 19:00 de Lima (00:00 UTC).
@@ -133,9 +154,10 @@ class MyStrategy(Strategy):
 Agrégala a `tests/test_strategies.py::test_single_asset_strategies_are_causal`
 antes de confiar en cualquier resultado.
 
-## Pendiente (fases siguientes)
+## Pendiente (fase 3)
 
-* Universo libre de sesgo de supervivencia (datos con monedas deslistadas).
-* Modelo de costos por exchange (comisiones por nivel, spreads), conversión USD/PEN.
-* Más pruebas estadísticas (bootstrap por bloques, Probability of Backtest Overfitting).
-* Notebook interactivo y programación diaria del paper trading.
+* Repetir la cartera en otro universo point-in-time (por ejemplo, el top 20 de 2020)
+  sin cambiar nada, para ver si el resultado de QAOA era ruido.
+* Separar el aporte de la regla de momentum/efectivo del aporte del optimizador.
+* Verificar el top 20 de 2018 con una instantánea histórica y las tarifas reales de tu exchange.
+* Impuestos (Perú) y costos de depósito y retiro; notebook interactivo.

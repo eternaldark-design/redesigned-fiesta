@@ -83,6 +83,46 @@ class BruteForceSelector:
         return best, {"p_optimal": 1.0, "found_optimum": True}
 
 
+class RandomSelector:
+    """Línea base de control: elige al azar una cartera con el mismo número de activos que el óptimo.
+
+    Si un optimizador "inteligente" no supera claramente a este selector, el objetivo
+    que optimiza (μ, Σ estimados) no contiene información útil.
+    """
+
+    name = "random"
+
+    def __init__(self, seed: int = 0):
+        self.rng = np.random.default_rng(seed)
+
+    def solve(self, costs: np.ndarray, n: int) -> tuple[int, dict]:
+        opt = int(np.argmin(costs))
+        k = bin(opt).count("1")
+        feasible = np.flatnonzero(all_bitstrings(n).sum(axis=1) == k)
+        chosen = int(self.rng.choice(feasible))
+        return chosen, {"p_optimal": 1.0 / len(feasible), "found_optimum": chosen == opt}
+
+
+class TopKRandomSelector:
+    """Control clásico: elige al azar entre las ``top_k`` carteras de menor costo (casi óptimas).
+
+    Sirve para separar dos explicaciones de un buen resultado de QAOA: ¿es algo
+    "cuántico" o es simplemente que una optimización imperfecta sobreajusta menos
+    al μ ruidoso? Si este selector clásico logra lo mismo, es lo segundo.
+    """
+
+    name = "topk_random"
+
+    def __init__(self, top_k: int = 5, seed: int = 0):
+        self.top_k = top_k
+        self.rng = np.random.default_rng(seed)
+
+    def solve(self, costs: np.ndarray, n: int) -> tuple[int, dict]:
+        order = np.argsort(costs)[: self.top_k]
+        chosen = int(self.rng.choice(order))
+        return chosen, {"p_optimal": 1.0 / len(order), "found_optimum": chosen == int(order[0])}
+
+
 def _apply_mixer(psi: np.ndarray, beta: float, n: int) -> np.ndarray:
     """Aplica e^{-iβX} a cada qubit (producto tensorial de rotaciones RX(2β))."""
     c, s = np.cos(beta), -1j * np.sin(beta)
@@ -150,7 +190,7 @@ class VariationalPortfolio(Strategy):
     rebalance_every: int = 30
     n_select: int = 3
     risk_aversion: float = 1.0
-    solver: str = "qaoa"  # "qaoa" o "brute"
+    solver: str = "qaoa"  # "qaoa", "brute"; controles: "random", "topk" (al azar entre las 5 mejores)
     qaoa_p: int = 2
     cash_filter: bool = True  # si el retorno estimado de la cartera elegida <= 0, quedarse en efectivo
     seed: int = 0
@@ -164,13 +204,14 @@ class VariationalPortfolio(Strategy):
             return BruteForceSelector()
         if self.solver == "qaoa":
             return QAOASelector(p=self.qaoa_p, seed=self.seed)
-        raise ValueError("solver debe ser 'qaoa' o 'brute'")
+        if self.solver == "random":
+            return RandomSelector(seed=self.seed)
+        if self.solver == "topk":
+            return TopKRandomSelector(top_k=5, seed=self.seed)
+        raise ValueError("solver debe ser 'qaoa', 'brute', 'random' o 'topk'")
 
     def generate_signals(self, prices: pd.DataFrame) -> pd.DataFrame:
         self.diagnostics = []
-        n_assets = prices.shape[1]
-        if n_assets > 14:
-            raise ValueError("La simulación exacta escala como 2^N: usa como máximo 14 activos.")
         selector = self._selector()
         log_ret = np.log(prices).diff()
         weights = pd.DataFrame(np.nan, index=prices.index, columns=prices.columns)
@@ -185,6 +226,11 @@ class VariationalPortfolio(Strategy):
                 mu = window[eligible].mean().to_numpy() * ppy
                 cov = window[eligible].cov().to_numpy() * ppy
                 n = len(eligible)
+                if n > 14:
+                    raise ValueError(
+                        "La simulación exacta escala como 2^N: como máximo 14 activos elegibles por rebalanceo "
+                        "(usa un filtro de liquidez, ver data.universe.point_in_time_eligibility)."
+                    )
                 costs = portfolio_qubo_costs(mu, cov, k, self.risk_aversion)
                 idx, info = selector.solve(costs, n)
                 z = all_bitstrings(n)[idx].astype(bool)

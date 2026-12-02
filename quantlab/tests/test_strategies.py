@@ -128,3 +128,25 @@ def test_variational_weights_sum_to_one_or_cash():
     assert len(strat.diagnostics) > 0
     # El activo no listado no se elige antes de tener lookback completo de datos
     assert (w.iloc[:180, 4] == 0).all()
+
+
+def test_random_selector_respects_cardinality_and_seed():
+    from quantlab.strategies.variational_portfolio import RandomSelector
+
+    rng = np.random.default_rng(3)
+    mu = rng.normal(0.5, 0.3, 6)
+    cov = np.eye(6) * 0.2
+    costs = portfolio_qubo_costs(mu, cov, k=2)
+    picks = [RandomSelector(seed=s).solve(costs, 6)[0] for s in range(20)]
+    assert all(all_bitstrings(6)[p].sum() == 2 for p in picks)
+    assert len(set(picks)) > 3
+    w = VariationalPortfolio(lookback=60, rebalance_every=30, n_select=2, solver="random", seed=1).generate_signals(PRICES_N)
+    assert set(w.sum(axis=1).round(10).unique()) <= {0.0, 1.0}
+
+
+def test_topk_selector_picks_among_best():
+    from quantlab.strategies.variational_portfolio import TopKRandomSelector
+
+    costs = np.arange(64, dtype=float)[::-1]  # el mejor es el índice 63
+    picks = {TopKRandomSelector(top_k=3, seed=s).solve(costs, 6)[0] for s in range(30)}
+    assert picks <= {63, 62, 61} and len(picks) > 1
