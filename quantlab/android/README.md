@@ -8,20 +8,26 @@ conecta con ningún exchange y no puede enviar órdenes.
 > (backtests con datos históricos). No son asesoría financiera. Las decisiones de
 > inversión son tuyas; con montos importantes consulta a un profesional regulado.
 
-## Pantallas
+## Pantallas (v0.4.0, estilo terminal de trading, tema oscuro por defecto)
 
-| Pantalla | Qué hace |
+| Pestaña | Qué hace |
 |---|---|
-| **Inicio** | Aviso de riesgo, qué parte es cuántica de verdad y los hallazgos principales. |
-| **Simulador** | Backtest en el teléfono de cruce de medias, interferencia espectral o "siempre largo" sobre BTC o ETH, con 3 modelos de costos, capital y período elegibles. Muestra la curva de capital frente a comprar y mantener, el drawdown, las métricas, las operaciones de ejemplo (etiquetadas como hipotéticas) y, para la estrategia espectral, la superposición ψ y la visibilidad V. |
-| **QAOA** | Simula un circuito QAOA de 8 qubits que elige 3 de 8 criptos en la fecha que elijas y lo compara con la fuerza bruta exacta y con lo que pasó en los 30 días siguientes. |
-| **Resultados** | Walk-forward con bootstrap, PBO, sesgo de supervivencia, costos y resultados en soles. |
+| **Gráfico** | Velas de BTC o ETH (diarias o semanales) con zoom y desplazamiento táctil, SMA 20/50, EMA 20, volumen, RSI y las señales de compra y venta de las estrategias. **Toca una vela y la app te la explica**: forma (doji, martillo...), cambio, volumen relativo, posición frente a la media y RSI. |
+| **Clases** | 9 clases para principiantes (velas, tendencias, soportes y resistencias, volumen, medias, RSI, gestión del riesgo, costos y sesgos, plan de trading). Los ejemplos usan velas reales y las cifras se calculan con los datos. Cada clase termina con una **práctica generada con las mismas velas**: cada intento trae casos distintos y, cuando la pregunta es "¿qué pasó después?", el futuro se revela al responder. Guarda tu progreso. |
+| **Práctica** | "Replay": te lleva a una fecha al azar del pasado, **oculta el futuro** y te deja comprar, vender o esperar vela a vela, con costos y stop opcional. Al final te compara con comprar y mantener y lleva tu historial de sesiones. |
+| **Estrategias** | Backtest en el teléfono del cruce de medias, la interferencia espectral o "siempre largo", con entradas y salidas marcadas sobre las velas, curva de capital, drawdown, métricas y operaciones de ejemplo (hipotéticas). |
+| **Investigación** | Resultados de las fases 1 y 2, laboratorio QAOA (8 qubits simulados vs. fuerza bruta) y la explicación de qué es cuántico de verdad. |
+
+Los gráficos de velas usan **TradingView Lightweight Charts™ v5.2.1** (Apache 2.0, © TradingView, Inc.,
+https://www.tradingview.com/), empaquetada sin modificar en `assets/www/vendor/` con su licencia y nota de
+atribución. El logotipo de atribución del gráfico y la pantalla "Acerca de" cumplen el requisito de la licencia.
+quantlab no está afiliada a TradingView.
 
 ## Instalar el APK
 
-1. Copia `dist/quantlab-0.3.0.apk` al teléfono (Android 7.0 o superior).
+1. Copia `dist/quantlab-0.4.0.apk` al teléfono (Android 7.0 o superior).
 2. Ábrelo y permite "instalar apps de origen desconocido" para el gestor de archivos o el navegador.
-3. Verificación opcional: `sha256sum quantlab-0.3.0.apk` debe coincidir con `dist/quantlab-0.3.0.apk.sha256`.
+3. Verificación opcional: `sha256sum quantlab-0.4.0.apk` debe coincidir con `dist/quantlab-0.4.0.apk.sha256`.
 
 El APK está firmado con una **clave de depuración**. Sirve para instalarlo a mano, pero
 no para publicarlo en Google Play. Una versión futura firmada con otra clave puede pedir
@@ -33,7 +39,11 @@ que desinstales la anterior.
   Solo deja navegar por los archivos empaquetados.
 * `app/src/main/assets/www/js/core.js`: **port a JavaScript del motor de Python** (backtest,
   costos, estrategias, métricas y simulador QAOA de vector de estado).
-* `tests/core.test.js`: comprueba que el motor JS reproduce **exactamente** al de Python
+* `js/market.js` (velas, indicadores, explicador de velas), `js/lessons.js` (clases y generadores de práctica),
+  `js/tv.js` (gráfico de velas) y `js/ui-*.js` (pantallas).
+* `tests/lessons.test.js`: genera las prácticas de las 9 clases con 60 semillas y verifica que no haya opciones
+  repetidas, valores inválidos ni fechas fuera de los datos, y que las respuestas calculables sean correctas.
+* `tests/core.test.js`: también compara SMA, EMA y RSI con pandas y valida las velas semanales. Además comprueba que el motor JS reproduce **exactamente** al de Python
   (error relativo < 1e-8; en la práctica ~1e-14) en 14 casos de BTC y ETH.
 * `app/src/main/assets/www/data/*.js`: precios y resultados, generados por `scripts/export_app_data.py`.
 
@@ -43,6 +53,7 @@ que desinstales la anterior.
 cd quantlab
 python scripts/export_app_data.py          # regenera datos y casos golden (usa la caché; --refresh para actualizar)
 node android/tests/core.test.js            # motor JS == motor Python
+node android/tests/lessons.test.js         # clases y prácticas válidas
 cd android
 echo "sdk.dir=/ruta/a/android-sdk" > local.properties   # o variable ANDROID_HOME
 ./gradlew assembleDebug                    # -> app/build/outputs/apk/debug/app-debug.apk
@@ -53,6 +64,7 @@ Requiere JDK 17+ y el Android SDK (plataforma 35, build-tools 35).
 ## Limitaciones
 
 * Los datos están **congelados** en la fecha de exportación (último dato: 2026-12-02); la app no los actualiza.
+* Los patrones de velas y los indicadores se explican como descripción, no como predicción.
 * El simulador opera un solo activo. Las carteras (fuerza bruta y QAOA) en el universo point-in-time
   se muestran precalculadas en Resultados; el laboratorio QAOA usa 8 monedas que aún cotizan (sesgo de supervivencia).
 * QAOA en la app usa 1 capa y búsqueda en grilla de (γ, β). En Python se usan 2 capas y COBYLA.

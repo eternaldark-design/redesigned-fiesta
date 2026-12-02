@@ -255,6 +255,46 @@
     };
   }
 
+  // ------------------------------------------------------------------ indicadores técnicos
+  const sma = (x, w) => rollingMean(x, w);
+  // EMA con adjust=False (igual que pandas): e0 = x0; e_t = α x_t + (1 − α) e_{t−1}, α = 2/(span+1)
+  function ema(x, span) {
+    const a = 2 / (span + 1), out = new Array(x.length);
+    let e = x[0];
+    for (let t = 0; t < x.length; t++) { e = t ? a * x[t] + (1 - a) * e : x[0]; out[t] = e; }
+    return out;
+  }
+  // RSI de Wilder (media exponencial con α = 1/n), primer valor cuando hay n cambios
+  function rsi(close, n = 14) {
+    const out = new Array(close.length).fill(NaN);
+    const a = 1 / n;
+    let g = 0, l = 0;
+    for (let t = 1; t < close.length; t++) {
+      const d = close[t] - close[t - 1];
+      const up = Math.max(d, 0), dn = Math.max(-d, 0);
+      if (t === 1) { g = up; l = dn; } else { g = (1 - a) * g + a * up; l = (1 - a) * l + a * dn; }
+      if (t >= n) out[t] = l === 0 ? (g === 0 ? NaN : 100) : 100 - 100 / (1 + g / l);
+    }
+    return out;
+  }
+  // Velas semanales (semana de lunes a domingo); la fecha es el primer día disponible de la semana
+  function toWeekly(dates, o, h, l, c, v) {
+    const W = { dates: [], o: [], h: [], l: [], c: [], v: [], idx: [] };
+    let key = null;
+    for (let i = 0; i < dates.length; i++) {
+      const d = new Date(dates[i] + "T00:00:00Z");
+      const monday = new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
+      if (monday !== key) {
+        key = monday;
+        W.dates.push(dates[i]); W.o.push(o[i]); W.h.push(h[i]); W.l.push(l[i]); W.c.push(c[i]); W.v.push(v[i]); W.idx.push(i);
+      } else {
+        const k = W.dates.length - 1;
+        W.h[k] = Math.max(W.h[k], h[i]); W.l[k] = Math.min(W.l[k], l[i]); W.c[k] = c[i]; W.v[k] += v[i]; W.idx[k] = i;
+      }
+    }
+    return W;
+  }
+
   // ------------------------------------------------------------------ QAOA (vector de estado)
   function bitstrings(n) {
     const out = [];
@@ -318,5 +358,5 @@
   }
 
   return { PPY, COST_PRESETS, STRATEGIES, returns, rollingMean, rollingStd, maCross, spectral, spectralDecompose,
-           alwaysLong, runBacktest, buyAndHold, metrics, drawdown, quboCosts, qaoaState, qaoaP1, bitstrings, mean, std };
+           alwaysLong, runBacktest, sma, ema, rsi, toWeekly, buyAndHold, metrics, drawdown, quboCosts, qaoaState, qaoaP1, bitstrings, mean, std };
 });

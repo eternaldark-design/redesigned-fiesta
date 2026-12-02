@@ -19,6 +19,18 @@ function check(cond, msg) { checks++; if (!cond) { failures++; console.error("FA
 
 for (const g of golden) {
   const p = prices.series[g.asset];
+  if (g.strategy === "indicators") {
+    for (const [name, js] of [["sma20", Q.sma(p, 20)], ["ema20", Q.ema(p, 20)], ["rsi14", Q.rsi(p, 14)]]) {
+      let maxErr = 0, nanMismatch = 0;
+      g[name].forEach((ref, i) => {
+        if (ref === null) { if (Number.isFinite(js[i])) nanMismatch++; return; }
+        maxErr = Math.max(maxErr, relErr(js[i], ref));
+      });
+      check(maxErr < 1e-9 && nanMismatch === 0, `${g.asset} ${name}: error ${maxErr}, NaN distintos ${nanMismatch}`);
+      console.log(`${maxErr < 1e-9 && !nanMismatch ? "ok " : "MAL"} ${g.asset} ${name} vs pandas (error máx ${maxErr.toExponential(2)})`);
+    }
+    continue;
+  }
   const cfg = { cost_model: g.cost_model };
   const label = `${g.asset} ${g.strategy} ${JSON.stringify(g.params)} ${g.cost_model}`;
   let res;
@@ -41,6 +53,19 @@ for (const g of golden) {
   check(maxErr < 1e-8, `${label}: error relativo máximo de equity ${maxErr}`);
   check(res.trades.length === g.n_trades, `${label}: operaciones JS=${res.trades.length} PY=${g.n_trades}`);
   console.log(`${maxErr < 1e-8 ? "ok " : "MAL"} ${label}  (error máx ${maxErr.toExponential(2)})`);
+}
+
+// Velas semanales: conservan apertura, cierre, extremos y volumen total
+const O = loadJs("ohlc.js", "QL_OHLC");
+for (const a of Object.keys(O.assets)) {
+  const d = O.assets[a];
+  const w = Q.toWeekly(O.dates, d.o, d.h, d.l, d.c, d.v);
+  check(Math.abs(w.v.reduce((x, y) => x + y, 0) - d.v.reduce((x, y) => x + y, 0)) < 1, `${a}: volumen semanal`);
+  check(w.c[w.c.length - 1] === d.c[d.c.length - 1] && w.o[0] === d.o[0], `${a}: apertura/cierre semanales`);
+  check(Math.max(...w.h) === Math.max(...d.h) && Math.min(...w.l) === Math.min(...d.l), `${a}: extremos semanales`);
+  check(w.dates.every((x, i) => i === 0 || new Date(x) - new Date(w.dates[i - 1]) <= 7 * 864e5), `${a}: semanas consecutivas`);
+  check(d.c.every((x, i) => x === prices.series[a][i]), `${a}: el cierre OHLC es el mismo que usa el motor`);
+  check(d.h.every((x, i) => x >= Math.max(d.o[i], d.c[i])) && d.l.every((x, i) => x <= Math.min(d.o[i], d.c[i])), `${a}: velas consistentes`);
 }
 
 // QAOA: el estado debe estar normalizado y con γ=β=0 ser uniforme

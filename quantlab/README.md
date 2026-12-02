@@ -25,9 +25,10 @@ costos, validación fuera de muestra y paper trading. No promete rentabilidad.
 
 ## App Android (APK)
 
-`android/dist/quantlab-0.3.0.apk` es una app offline (sin permiso de Internet) con un
-simulador de backtest en el teléfono, un laboratorio QAOA y los resultados de las fases
-1 y 2. Instalación y compilación en [`android/README.md`](android/README.md).
+`android/dist/quantlab-0.4.0.apk` es una app offline (sin permiso de Internet) con estilo de
+terminal de trading: gráfico de velas con indicadores y explicación de cada vela, 9 clases para
+principiantes con prácticas sobre las mismas velas, un modo de práctica vela a vela con el futuro
+oculto, el simulador de estrategias, el laboratorio QAOA y los resultados de las fases 1 y 2. Instalación y compilación en [`android/README.md`](android/README.md).
 
 ## Instalación
 

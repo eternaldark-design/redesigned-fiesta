@@ -6,6 +6,7 @@ Uso:
 
 Archivos generados:
     android/app/src/main/assets/www/data/prices.js     precios diarios (BTC, ETH y 8 monedas del laboratorio QAOA)
+    android/app/src/main/assets/www/data/ohlc.js       velas OHLCV de BTC y ETH
     android/app/src/main/assets/www/data/results.js    cifras y series resumidas de las fases 1 y 2
     android/tests/golden.json                          resultados del motor Python para validar el motor JS
 """
@@ -84,6 +85,21 @@ def main(argv=None) -> int:
     }
     write_js(ASSETS / "prices.js", "QL_PRICES", prices)
 
+    # ------------------------------------------------------------ velas OHLCV (gráfico, clases y práctica)
+    ohlc = {"source": prices["source"], "dates": prices["dates"], "assets": {}}
+    for asset in SIM_COINS:
+        df = data[asset].reindex(px.index)
+        o, h, l, c, v = (df[k].to_numpy() for k in ("open", "high", "low", "close", "volume"))
+        c = np.array(prices["series"][asset])  # exactamente el mismo cierre que usa el motor
+        o = np.array([float(f"{x:.8g}") for x in o])
+        # Corrige velas inconsistentes de la fuente (máximo < apertura/cierre, etc.) y lo informa
+        h_fix = np.maximum.reduce([np.array([float(f"{x:.8g}") for x in h]), o, c])
+        l_fix = np.minimum.reduce([np.array([float(f"{x:.8g}") for x in l]), o, c])
+        n_fixed = int(((h_fix != np.array([float(f"{x:.8g}") for x in h])) | (l_fix != np.array([float(f"{x:.8g}") for x in l]))).sum())
+        ohlc["assets"][asset] = {"o": o.tolist(), "h": h_fix.tolist(), "l": l_fix.tolist(), "c": c.tolist(),
+                                 "v": [int(round(x)) for x in v], "fixed_candles": n_fixed}
+    write_js(ASSETS / "ohlc.js", "QL_OHLC", ohlc)
+
     # ------------------------------------------------------------ golden (motor JS == motor Python)
     golden = []
     for asset in SIM_COINS:
@@ -115,6 +131,17 @@ def main(argv=None) -> int:
             bh = buy_and_hold(p, BacktestConfig(cost_model=cost))
             golden.append({"asset": asset, "strategy": "buy_and_hold", "params": {}, "cost_model": cost,
                            "equity": [float(v) for v in bh.equity], "n_trades": bh.n_trades})
+    # Indicadores de referencia calculados con pandas (para validar los del JS)
+    for asset in SIM_COINS:
+        cl = pd.Series(prices["series"][asset])
+        delta = cl.diff()
+        gain = delta.clip(lower=0).ewm(alpha=1 / 14, adjust=False, min_periods=14).mean()
+        loss = (-delta.clip(upper=0)).ewm(alpha=1 / 14, adjust=False, min_periods=14).mean()
+        rsi = 100 - 100 / (1 + gain / loss)
+        golden.append({"asset": asset, "strategy": "indicators",
+                       "sma20": [None if not np.isfinite(x) else float(x) for x in cl.rolling(20).mean()],
+                       "ema20": [float(x) for x in cl.ewm(span=20, adjust=False).mean()],
+                       "rsi14": [None if not np.isfinite(x) else float(x) for x in rsi]})
     (APP_DIR / "tests" / "golden.json").write_text(json.dumps(golden))
 
     # ------------------------------------------------------------ resultados (cifras curadas + series)
