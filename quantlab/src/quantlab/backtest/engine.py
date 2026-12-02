@@ -34,6 +34,7 @@ from dataclasses import asdict, dataclass, field
 import numpy as np
 import pandas as pd
 
+from quantlab.backtest.costs import COST_PRESETS, CostModel, apply_costs
 from quantlab.config import CRYPTO_PERIODS_PER_YEAR
 
 
@@ -51,13 +52,36 @@ class BacktestConfig:
     allow_short: bool = False
     rebalance_band: float = 0.0  # 0 = motor vectorizado; >0 = no operar si |Δw| < banda
     periods_per_year: int = CRYPTO_PERIODS_PER_YEAR
+    # Si se define, reemplaza a commission_bps/slippage_bps. Puede ser un CostModel o el nombre de un preset.
+    cost_model: CostModel | str | None = None
+
+    def __post_init__(self):
+        if isinstance(self.cost_model, str):
+            self.cost_model = COST_PRESETS[self.cost_model]
 
     @property
     def cost_rate(self) -> float:
+        """Tasa fija por unidad operada (la usada cuando no hay cost_model)."""
         return (self.commission_bps + self.slippage_bps) / 1e4
 
+    def entry_rate(self, asset: str) -> float:
+        return self.cost_model.entry_rate(asset) if self.cost_model else self.cost_rate
+
+    @property
+    def min_fee_usd(self) -> float:
+        return self.cost_model.min_fee_usd if self.cost_model else 0.0
+
+    def cost_rates(self, prices: pd.DataFrame) -> pd.DataFrame:
+        """Tasa de costo por activo y barra (fracción del monto operado)."""
+        if self.cost_model is None:
+            return pd.DataFrame(self.cost_rate, index=prices.index, columns=prices.columns)
+        return self.cost_model.rates(prices, self.vol_lookback)
+
     def to_dict(self) -> dict:
-        return asdict(self)
+        d = asdict(self)
+        if self.cost_model is not None:
+            d["cost_model"] = self.cost_model.name
+        return d
 
 
 @dataclass
@@ -181,9 +205,9 @@ def run_backtest(
     pre_trade = drifted.shift(1).fillna(0.0)
     trade_sizes = held - pre_trade
     turnover = trade_sizes.abs().sum(axis=1)
-    costs = turnover * config.cost_rate
-    net_ret = gross_ret - costs
-    equity = config.initial_capital * (1.0 + net_ret).cumprod()
+    costs, net_ret, equity = apply_costs(
+        trade_sizes, gross_ret, config.cost_rates(prices), config.initial_capital, config.min_fee_usd
+    )
 
     stacked = trade_sizes.stack()
     stacked = stacked[stacked.abs() > 1e-9]
@@ -226,7 +250,11 @@ def buy_and_hold(
         raise ValueError("No hay ninguna fecha con precio para todos los activos")
     t0 = valid.index[0]
     p = prices.loc[t0:].ffill()
-    capital_after_cost = config.initial_capital * (1 - config.cost_rate * w0.abs().sum())
+    entry_cost = sum(
+        max(config.entry_rate(c) * abs(w) * config.initial_capital, config.min_fee_usd if w != 0 else 0.0)
+        for c, w in w0.items()
+    )
+    capital_after_cost = config.initial_capital - entry_cost
     units = capital_after_cost * w0 / p.iloc[0]
     invested = (p * units).sum(axis=1)
     cash = capital_after_cost * (1 - w0.sum())
@@ -250,7 +278,7 @@ def buy_and_hold(
         weights=held,
         target_weights=held,
         turnover=turnover,
-        costs=turnover * config.cost_rate,
+        costs=pd.Series(entry_cost / config.initial_capital, index=[t0]).reindex(prices.index).fillna(0.0),
         trades=trades,
         config=config,
         data_source=prices.attrs.get("source", ""),

@@ -1,3 +1,4 @@
+from .costs import COST_PRESETS, CostModel
 from .engine import BacktestConfig, BacktestResult, buy_and_hold, compute_target_weights, run_backtest
 from .metrics import (
     compare_to_benchmark,
@@ -8,6 +9,8 @@ from .metrics import (
 )
 
 __all__ = [
+    "COST_PRESETS",
+    "CostModel",
     "BacktestConfig",
     "BacktestResult",
     "buy_and_hold",
